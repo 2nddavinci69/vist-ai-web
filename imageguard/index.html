@@ -86,7 +86,6 @@ JSON and PDF exports contain the analysis record. They do not contain the origin
 </div>
 </section>
 
-
 <!-- MODULE 4 -->
 
 <section class="panel">
@@ -115,7 +114,6 @@ HASH MATCH means the selected image has the same SHA-256 hash as the hash stored
 HASH MISMATCH means the hashes differ. This test does not establish image authenticity or legal chain of custody.
 </p>
 </section>
-
 
 <!-- MODULE 5 -->
 
@@ -149,7 +147,6 @@ Metadata availability depends on the original image format, device, software and
 </p>
 </section>
 
-
 <section class="panel">
 <h2>ImageGuard Research Modules</h2>
 <ul>
@@ -176,7 +173,6 @@ VIST-AI Global Forensic AI Tester<br>
 ImageGuard Research Module<br>
 © 2026 VIST-AI
 </footer>
-
 
 <script>
 
@@ -308,8 +304,6 @@ function inspectAdvancedMetadata(buffer) {
 
         const usedTags = new Set();
 
-        // Inspect known metadata categories
-
         Object.entries(categories).forEach(([category,names]) => {
 
             const group = {};
@@ -335,20 +329,16 @@ function inspectAdvancedMetadata(buffer) {
             }
         });
 
-        // Inspect additional supported fields
-
         const otherFields = {};
 
         Object.entries(tags).forEach(([name,tag]) => {
 
             if (usedTags.has(name)) return;
-
             if (!tag || typeof tag !== "object") return;
 
             const value = getMetadataValue(tag);
 
             if (value !== null && value !== "") {
-
                 otherFields[name] = value;
                 output.supportedFields[name] = value;
             }
@@ -513,16 +503,12 @@ async function analyzeImage() {
         const imageHeight = image.naturalHeight;
         const totalPixels = imageWidth * imageHeight;
 
-        // Advanced metadata inspection
-
         const advancedMetadata = inspectAdvancedMetadata(buffer);
 
         renderAdvancedMetadata(advancedMetadata);
 
         const metadataStatus = advancedMetadata.status;
-
         const metadataFields = advancedMetadata.supportedFields;
-
         const analysisDate = new Date().toISOString();
 
         currentEvidence = {
@@ -572,8 +558,6 @@ async function analyzeImage() {
                 "This record does not independently establish chain of custody."
             ]
         };
-
-        // Preliminary inspection display
 
         result.innerHTML = `
             <h3>Preliminary File Inspection</h3>
@@ -638,8 +622,6 @@ async function analyzeImage() {
             <p><strong>Research Status:</strong>
             Preliminary technical inspection only.</p>
         `;
-
-        // Evidence record display
 
         document.getElementById("evidenceRecord").innerHTML = `
             <div class="result-item">
@@ -721,7 +703,7 @@ function exportEvidence() {
 }
 
 
-// PDF FORENSIC REPORT EXPORT
+// PDF FORENSIC REPORT EXPORT — IMPROVED
 
 function exportPDF() {
 
@@ -763,43 +745,62 @@ function exportPDF() {
         }
 
         function addTitle(text) {
-            addPageIfNeeded(13);
+            addPageIfNeeded(14);
+
             doc.setFont("helvetica","bold");
             doc.setFontSize(12);
             doc.setTextColor(230,105,0);
             doc.text(text,margin,y);
+
             y += 9;
         }
 
         function addField(label,value) {
 
             const safeValue = String(
-                value === undefined || value === null
+                value === undefined || value === null || value === ""
                 ? "Not available" : value
             );
 
             doc.setFont("helvetica","bold");
             doc.setFontSize(9);
 
-            const lines = doc.splitTextToSize(
-                safeValue,
-                contentWidth - 4
+            const labelLines = doc.splitTextToSize(
+                label + ":",
+                contentWidth
             );
 
-            const requiredHeight = 11 + lines.length * 4.5;
+            doc.setFont("helvetica","normal");
+            const valueLines = doc.splitTextToSize(
+                safeValue,
+                contentWidth
+            );
+
+            const requiredHeight =
+                labelLines.length * 4.5 +
+                valueLines.length * 4.5 + 7;
 
             addPageIfNeeded(requiredHeight);
 
+            doc.setFont("helvetica","bold");
+            doc.setFontSize(9);
             doc.setTextColor(35,50,70);
-            doc.text(label + ":",margin,y);
-            y += 5;
+            doc.text(labelLines,margin,y);
+
+            y += labelLines.length * 4.5;
 
             doc.setFont("helvetica","normal");
             doc.setTextColor(45,55,65);
-            doc.text(lines,margin,y);
+            doc.text(valueLines,margin,y);
 
-            y += lines.length * 4.5 + 5;
+            y += valueLines.length * 4.5 + 5;
         }
+
+        function addBullet(label) {
+            addField("•",label);
+        }
+
+        // REPORT HEADER
 
         doc.setFillColor(16,24,39);
         doc.rect(0,0,pageWidth,39,"F");
@@ -819,6 +820,8 @@ function exportPDF() {
 
         y = 49;
 
+        // 1. REPORT IDENTIFICATION
+
         addTitle("1. REPORT IDENTIFICATION");
         addField("System",currentEvidence.system);
         addField("Record Type",currentEvidence.recordType);
@@ -826,60 +829,197 @@ function exportPDF() {
         addField("Analysis Date (UTC)",currentEvidence.analysisDateTimeUTC);
         addField("PDF Generated (UTC)",new Date().toISOString());
 
+        // 2. ORIGINAL FILE
+
         addTitle("2. ORIGINAL FILE INFORMATION");
         addField("File Name",currentEvidence.originalFile.fileName);
         addField("File Type",currentEvidence.originalFile.fileType);
         addField("File Size",currentEvidence.originalFile.fileSizeBytes.toLocaleString() + " bytes");
+
+        // 3. IMAGE PROPERTIES
 
         addTitle("3. IMAGE PROPERTIES");
         addField("Image Width",currentEvidence.imageProperties.widthPixels + " pixels");
         addField("Image Height",currentEvidence.imageProperties.heightPixels + " pixels");
         addField("Total Pixels",currentEvidence.imageProperties.totalPixels.toLocaleString());
 
+        // 4. IMAGE INTEGRITY
+
         addTitle("4. IMAGE INTEGRITY");
         addField("Hash Algorithm",currentEvidence.integrity.algorithm);
         addField("SHA-256 Hash",currentEvidence.integrity.hash);
         addField("Integrity Status",currentEvidence.integrity.status);
 
+        // 5. ADVANCED METADATA
+
         addTitle("5. ADVANCED METADATA INSPECTION");
-        addField("Metadata Status",currentEvidence.metadataInspection.status);
-        addField("Total Supported Fields",currentEvidence.metadataInspection.totalFields);
 
-        const metadataGroups = currentEvidence.metadataInspection.groups || {};
+        const metadata = currentEvidence.metadataInspection || {};
+        const metadataGroups = metadata.groups || {};
+        const unavailable = metadata.unavailableCategories || [];
+        const supportedCount = metadata.totalFields || 0;
 
-        Object.entries(metadataGroups).forEach(([group,fields]) => {
+        addField("Metadata Status",metadata.status || "Not available");
+        addField("Total Supported Fields",supportedCount);
 
-            addTitle(group);
+        // Metadata availability summary
 
-            Object.entries(fields).forEach(([name,value]) => {
-                addField(name,value);
-            });
+        addTitle("5A. METADATA CATEGORY SUMMARY");
+
+        const allCategories = [
+            "Camera Information",
+            "Date and Time",
+            "GPS Information",
+            "Software and Editing",
+            "Image Properties",
+            "Exposure and Photography",
+            "Other Supported Metadata"
+        ];
+
+        allCategories.forEach(category => {
+
+            const available = Object.prototype.hasOwnProperty.call(
+                metadataGroups,
+                category
+            );
+
+            addField(
+                category,
+                available ? "Available" : "Unavailable"
+            );
         });
 
-        if (currentEvidence.metadataInspection.totalFields === 0) {
-            addField("Metadata Result","No supported metadata fields found.");
+        // Available metadata groups and fields
+
+        addTitle("5B. AVAILABLE METADATA GROUPS");
+
+        if (Object.keys(metadataGroups).length === 0) {
+
+            addField(
+                "Metadata Result",
+                "No supported metadata groups were returned by the inspection library."
+            );
+
+        } else {
+
+            Object.entries(metadataGroups).forEach(([group,fields]) => {
+
+                addTitle(group);
+
+                const entries = Object.entries(fields || {});
+
+                if (entries.length === 0) {
+                    addField("Group Result","No fields available.");
+                }
+
+                entries.forEach(([name,value]) => {
+                    addField(name,value);
+                });
+            });
         }
+
+        // Explicit unavailable categories
+
+        addTitle("5C. UNAVAILABLE METADATA CATEGORIES");
+
+        if (unavailable.length > 0) {
+
+            unavailable.forEach(category => {
+                addBullet(category);
+            });
+
+        } else {
+
+            addField(
+                "Unavailable Categories",
+                "None reported by the inspection process."
+            );
+        }
+
+        // GPS PRIVACY WARNING
+
+        addTitle("5D. GPS METADATA PRIVACY NOTICE");
+
+        const gpsFields = metadataGroups["GPS Information"] || {};
+        const hasGPS = Object.keys(gpsFields).length > 0;
+
+        if (hasGPS) {
+
+            addField(
+                "GPS Metadata",
+                "GPS-related metadata fields were detected in the selected image."
+            );
+
+            addField(
+                "Privacy Warning",
+                "GPS coordinates or related location information may reveal where a photograph was captured. Review this information carefully before sharing this report publicly."
+            );
+
+            addField(
+                "Location Verification",
+                "The presence of GPS metadata does not independently verify the actual location or the accuracy of the recorded coordinates."
+            );
+
+        } else {
+
+            addField(
+                "GPS Metadata",
+                "No supported GPS fields were detected in this inspection."
+            );
+
+            addField(
+                "Privacy Note",
+                "Absence of GPS metadata does not prove that the image has never contained location information."
+            );
+        }
+
+        // 6. FORENSIC EVALUATION
 
         addTitle("6. FORENSIC EVALUATION");
         addField("AI Authenticity",currentEvidence.forensicEvaluation.aiAuthenticity);
         addField("Manipulation Status",currentEvidence.forensicEvaluation.manipulationStatus);
         addField("Research Status",currentEvidence.forensicEvaluation.researchStatus);
 
+        // 7. RESEARCH LIMITATIONS
+
         addTitle("7. RESEARCH LIMITATIONS");
-        currentEvidence.limitations.forEach((item,index) => {
+
+        (currentEvidence.limitations || []).forEach((item,index) => {
             addField("Limitation " + (index + 1),item);
         });
 
+        // 8. IMPORTANT DISCLAIMER
+
         addTitle("8. IMPORTANT DISCLAIMER");
-        addField("Scope","This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody.");
-        addField("Metadata","Metadata values may be missing, altered or unreliable. Metadata alone does not establish image provenance.");
-        addField("Original Image","This PDF report contains the analysis record and does not contain the original image file.");
+
+        addField(
+            "Scope",
+            "This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody."
+        );
+
+        addField(
+            "Metadata",
+            "Metadata values may be missing, altered or unreliable. Metadata alone does not establish image provenance."
+        );
+
+        addField(
+            "GPS",
+            "GPS metadata, when present, is reported as extracted information only. It is not independently verified location evidence."
+        );
+
+        addField(
+            "Original Image",
+            "This PDF report contains the analysis record and does not contain the original image file."
+        );
+
+        // FOOTER AND PAGE NUMBERS
 
         const pageCount = doc.internal.getNumberOfPages();
 
         for (let page = 1; page <= pageCount; page++) {
 
             doc.setPage(page);
+
             doc.setDrawColor(210,215,220);
 
             doc.line(
