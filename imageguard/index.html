@@ -11,230 +11,147 @@
 
 <style>
 * { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #101827;
-    color: #fff;
-}
-
-header {
-    text-align: center;
-    padding: 28px 15px;
-    background: #17243a;
-    border-bottom: 2px solid #ff7900;
-}
-
-header h1, h2, h3 { color: #ff7900; }
-header p { color: #cbd5e1; }
-
-.container {
-    max-width: 900px;
-    margin: 35px auto;
-    padding: 20px;
-}
-
-.panel {
-    background: #1c2b42;
-    padding: 25px;
-    border-radius: 12px;
-    margin-bottom: 22px;
-}
-
-input[type="file"] {
-    width: 100%;
-    padding: 15px;
-    background: white;
-    color: #111827;
-    border-radius: 8px;
-}
-
-button {
-    margin-top: 18px;
-    padding: 14px 20px;
-    border: none;
-    border-radius: 7px;
-    background: #ff7900;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-.secondary-button {
-    background: #2563a6;
-}
-
-.pdf-button {
-    background: #16804a;
-}
-
-#result {
-    margin-top: 22px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.result-item {
-    padding: 12px;
-    background: #263951;
-    border-radius: 7px;
-    margin: 8px 0;
-}
-
-code {
-    color: #7dd3fc;
-    word-break: break-all;
-}
-
-.preview-box {
-    display: none;
-    margin-top: 22px;
-    padding: 18px;
-    background: #263951;
-    border-radius: 10px;
-    text-align: center;
-}
-
-#previewImage {
-    max-width: 100%;
-    max-height: 450px;
-    object-fit: contain;
-    border-radius: 8px;
-}
-
-.preview-note {
-    color: #cbd5e1;
-    font-size: 13px;
-}
-
-#evidenceSection {
-    display: none;
-    margin-top: 22px;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #94a3b8;
-    font-size: 13px;
-}
+body { margin:0; font-family:Arial,sans-serif; background:#101827; color:#fff; }
+header { text-align:center; padding:28px 15px; background:#17243a; border-bottom:2px solid #ff7900; }
+header h1,h2,h3 { color:#ff7900; }
+header p { color:#cbd5e1; }
+.container { max-width:900px; margin:35px auto; padding:20px; }
+.panel { background:#1c2b42; padding:25px; border-radius:12px; margin-bottom:22px; }
+input[type="file"] { width:100%; padding:15px; background:white; color:#111827; border-radius:8px; margin:8px 0; }
+button { margin-top:18px; padding:14px 20px; border:0; border-radius:7px; background:#ff7900; color:white; font-weight:bold; cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+.secondary-button { background:#2563a6; }
+.pdf-button { background:#16804a; }
+.verify-button { background:#7c3aed; }
+#result { margin-top:22px; line-height:1.8; overflow-wrap:anywhere; }
+.result-item { padding:12px; background:#263951; border-radius:7px; margin:8px 0; overflow-wrap:anywhere; }
+code { color:#7dd3fc; word-break:break-all; }
+.preview-box { display:none; margin-top:22px; padding:18px; background:#263951; border-radius:10px; text-align:center; }
+#previewImage { max-width:100%; max-height:450px; object-fit:contain; border-radius:8px; }
+.preview-note { color:#cbd5e1; font-size:13px; line-height:1.6; }
+#evidenceSection { display:none; margin-top:22px; }
+#verificationResult { margin-top:18px; line-height:1.8; overflow-wrap:anywhere; }
+.status-match { color:#4ade80; font-weight:bold; }
+.status-mismatch { color:#f87171; font-weight:bold; }
+.status-error { color:#fbbf24; font-weight:bold; }
+footer { text-align:center; padding:25px; color:#94a3b8; font-size:13px; }
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>VIST-AI ImageGuard</h1>
-    <p>AI Image Authenticity & Digital Forensic Evaluation</p>
-    <p>Detect • Analyze • Verify • Evaluate • Report</p>
+<h1>VIST-AI ImageGuard</h1>
+<p>AI Image Authenticity & Digital Forensic Evaluation</p>
+<p>Detect • Analyze • Verify • Evaluate • Report</p>
 </header>
 
 <main class="container">
 
 <section class="panel">
+<h2>Image Forensic Intake</h2>
+<p>Select an image for preliminary technical inspection.</p>
 
-    <h2>Image Forensic Intake</h2>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
 
-    <p>Select an image for preliminary technical inspection.</p>
+<button id="analyzeButton" onclick="analyzeImage()">Analyze Image</button>
 
-    <input
-        type="file"
-        id="imageInput"
-        accept="image/jpeg,image/png,image/webp"
-    >
+<div id="imagePreview" class="preview-box">
+<h3>Original Image Preview</h3>
+<img id="previewImage" alt="Original image preview">
+<p class="preview-note">
+Original selected image. Preview only. The source file is not modified.
+</p>
+</div>
 
-    <button id="analyzeButton" onclick="analyzeImage()">
-        Analyze Image
-    </button>
+<div id="result" aria-live="polite">Waiting for image...</div>
 
-    <div id="imagePreview" class="preview-box">
+<div id="evidenceSection" class="panel">
+<h2>Evidence Preservation Record</h2>
+<div id="evidenceRecord"></div>
 
-        <h3>Original Image Preview</h3>
+<button onclick="exportEvidence()" class="secondary-button">
+Export Evidence Record (JSON)
+</button>
 
-        <img id="previewImage" alt="Original image preview">
+<button id="pdfButton" onclick="exportPDF()" class="pdf-button">
+Download PDF Forensic Report
+</button>
 
-        <p class="preview-note">
-            Original selected image. Preview only.
-            The source file is not modified.
-        </p>
-
-    </div>
-
-    <div id="result" aria-live="polite">
-        Waiting for image...
-    </div>
-
-    <div id="evidenceSection" class="panel">
-
-        <h2>Evidence Preservation Record</h2>
-
-        <div id="evidenceRecord"></div>
-
-        <button
-            id="exportButton"
-            onclick="exportEvidence()"
-            class="secondary-button"
-        >
-            Export Evidence Record (JSON)
-        </button>
-
-        <button
-            id="pdfButton"
-            onclick="exportPDF()"
-            class="pdf-button"
-        >
-            Download PDF Forensic Report
-        </button>
-
-        <p class="preview-note">
-            JSON export contains the analysis record.
-            It does not contain the original image.
-        </p>
-
-    </div>
-
+<p class="preview-note">
+JSON and PDF exports contain the analysis record. They do not contain the original image.
+</p>
+</div>
 </section>
 
+
+<!-- MODULE 4: IMAGE INTEGRITY VERIFICATION -->
+
 <section class="panel">
+<h2>Module 4 — Image Integrity Verification</h2>
 
-    <h2>ImageGuard Research Modules</h2>
+<p>
+Verify whether an image has the same SHA-256 hash as the hash recorded in a previously exported JSON Evidence Record.
+</p>
 
-    <ul>
-        <li>Image Integrity</li>
-        <li>Metadata Inspection</li>
-        <li>AI-Generated Image Research</li>
-        <li>Image Manipulation Analysis</li>
-        <li>Forensic Evaluation</li>
-        <li>Evidence Reporting</li>
-        <li>Original Image Preview</li>
-        <li>Evidence Preservation</li>
-    </ul>
+<h3>Step 1 — Select JSON Evidence Record</h3>
 
-    <p>
-        AI detection and forensic classification
-        are not yet implemented in this prototype.
-    </p>
+<input type="file" id="jsonInput" accept=".json,application/json">
 
+<h3>Step 2 — Select Original Image</h3>
+
+<input type="file" id="verifyImageInput" accept="image/jpeg,image/png,image/webp">
+
+<button id="verifyButton" class="verify-button" onclick="verifyIntegrity()">
+Verify Image Integrity
+</button>
+
+<div id="verificationResult" aria-live="polite">
+Waiting for JSON record and image...
+</div>
+
+<p class="preview-note">
+HASH MATCH means the selected image has the same SHA-256 hash as the hash stored in the selected JSON record.
+HASH MISMATCH means the hashes differ. This test does not establish image authenticity or legal chain of custody.
+</p>
+</section>
+
+
+<section class="panel">
+<h2>ImageGuard Research Modules</h2>
+<ul>
+<li>Image Integrity</li>
+<li>Metadata Inspection</li>
+<li>AI-Generated Image Research</li>
+<li>Image Manipulation Analysis</li>
+<li>Forensic Evaluation</li>
+<li>Evidence Reporting</li>
+<li>Original Image Preview</li>
+<li>Evidence Preservation</li>
+<li>Evidence Hash Verification</li>
+</ul>
+
+<p>
+AI detection and forensic classification are not yet implemented in this prototype.
+</p>
 </section>
 
 </main>
 
 <footer>
-    VIST-AI Global Forensic AI Tester<br>
-    ImageGuard Research Module<br>
-    © 2026 VIST-AI
+VIST-AI Global Forensic AI Tester<br>
+ImageGuard Research Module<br>
+© 2026 VIST-AI
 </footer>
+
 
 <script>
 
 let currentPreviewURL = null;
 let currentEvidence = null;
+
+
+// GENERAL HELPERS
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -247,17 +164,32 @@ function escapeHTML(value) {
 }
 
 function createEvidenceID() {
-
     if (crypto.randomUUID) {
         return "VIST-IG-" + crypto.randomUUID();
     }
 
     const randomPart = Array.from(
         crypto.getRandomValues(new Uint8Array(16))
-    ).map(byte => byte.toString(16).padStart(2, "0")).join("");
+    ).map(byte => byte.toString(16).padStart(2,"0")).join("");
 
     return "VIST-IG-" + randomPart;
 }
+
+async function calculateSHA256(file) {
+    const buffer = await file.arrayBuffer();
+
+    const hashBuffer = await crypto.subtle.digest(
+        "SHA-256",
+        buffer
+    );
+
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(byte => byte.toString(16).padStart(2,"0"))
+        .join("");
+}
+
+
+// MODULE 1, 2 AND 3: IMAGE ANALYSIS
 
 async function analyzeImage() {
 
@@ -267,7 +199,6 @@ async function analyzeImage() {
 
     const previewBox = document.getElementById("imagePreview");
     const previewImage = document.getElementById("previewImage");
-
     const evidenceSection = document.getElementById("evidenceSection");
 
     const file = input.files[0];
@@ -277,11 +208,7 @@ async function analyzeImage() {
         return;
     }
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
+    const allowedTypes = ["image/jpeg","image/png","image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
         result.textContent = "Unsupported image format.";
@@ -300,15 +227,7 @@ async function analyzeImage() {
     try {
 
         const buffer = await file.arrayBuffer();
-
-        const hashBuffer = await crypto.subtle.digest(
-            "SHA-256",
-            buffer
-        );
-
-        const hash = Array.from(
-            new Uint8Array(hashBuffer)
-        ).map(byte => byte.toString(16).padStart(2, "0")).join("");
+        const hash = await calculateSHA256(file);
 
         if (currentPreviewURL) {
             URL.revokeObjectURL(currentPreviewURL);
@@ -322,7 +241,6 @@ async function analyzeImage() {
 
         const image = new Image();
         image.src = currentPreviewURL;
-
         await image.decode();
 
         const imageWidth = image.naturalWidth;
@@ -342,36 +260,33 @@ async function analyzeImage() {
             const tags = ExifReader.load(buffer);
 
             const fields = [
-                ["Camera Make", tags.Make],
-                ["Camera Model", tags.Model],
-                ["Date Taken", tags.DateTimeOriginal],
-                ["Date Modified", tags.DateTime],
-                ["Software", tags.Software],
-                ["Orientation", tags.Orientation],
-                ["Lens Model", tags.LensModel]
+                ["Camera Make",tags.Make],
+                ["Camera Model",tags.Model],
+                ["Date Taken",tags.DateTimeOriginal],
+                ["Date Modified",tags.DateTime],
+                ["Software",tags.Software],
+                ["Orientation",tags.Orientation],
+                ["Lens Model",tags.LensModel]
             ];
 
             const availableFields = fields.filter(
-                ([label, tag]) =>
-                    tag && tag.description !== undefined
+                ([label,tag]) => tag && tag.description !== undefined
             );
 
             if (availableFields.length > 0) {
 
                 metadataStatus = "Supported EXIF fields found";
 
-                availableFields.forEach(([label, tag]) => {
+                availableFields.forEach(([label,tag]) => {
                     metadataFields[label] = String(tag.description);
                 });
 
-                metadataHTML = availableFields.map(
-                    ([label, tag]) => `
-                        <div class="result-item">
-                            <strong>${escapeHTML(label)}:</strong><br>
-                            ${escapeHTML(String(tag.description))}
-                        </div>
-                    `
-                ).join("");
+                metadataHTML = availableFields.map(([label,tag]) => `
+                    <div class="result-item">
+                        <strong>${escapeHTML(label)}:</strong><br>
+                        ${escapeHTML(String(tag.description))}
+                    </div>
+                `).join("");
 
             } else {
 
@@ -380,7 +295,6 @@ async function analyzeImage() {
                         No supported EXIF fields found.
                     </div>
                 `;
-
             }
 
         } catch (metadataError) {
@@ -393,7 +307,6 @@ async function analyzeImage() {
                     ${escapeHTML(metadataError.message)}
                 </div>
             `;
-
         }
 
         const analysisDate = new Date().toISOString();
@@ -442,7 +355,6 @@ async function analyzeImage() {
         };
 
         result.innerHTML = `
-
             <h3>Preliminary File Inspection</h3>
 
             <div class="result-item">
@@ -481,7 +393,6 @@ async function analyzeImage() {
             </div>
 
             <h3>EXIF Metadata Inspection</h3>
-
             ${metadataHTML}
 
             <div class="result-item">
@@ -499,15 +410,11 @@ async function analyzeImage() {
                 Not evaluated.
             </div>
 
-            <p>
-                <strong>Research Status:</strong>
-                Preliminary technical inspection only.
-            </p>
-
+            <p><strong>Research Status:</strong>
+            Preliminary technical inspection only.</p>
         `;
 
         document.getElementById("evidenceRecord").innerHTML = `
-
             <div class="result-item">
                 <strong>Evidence ID:</strong><br>
                 <code>${escapeHTML(currentEvidence.evidenceID)}</code>
@@ -537,7 +444,6 @@ async function analyzeImage() {
                 <strong>Record Status:</strong><br>
                 Prepared for JSON and PDF export.
             </div>
-
         `;
 
         evidenceSection.style.display = "block";
@@ -548,14 +454,12 @@ async function analyzeImage() {
         evidenceSection.style.display = "none";
 
     } finally {
-
         button.disabled = false;
-
     }
 }
 
 
-// STEP 9: Export JSON evidence record
+// JSON EVIDENCE EXPORT
 
 function exportEvidence() {
 
@@ -564,15 +468,14 @@ function exportEvidence() {
         return;
     }
 
-    const jsonData = JSON.stringify(currentEvidence, null, 2);
+    const jsonData = JSON.stringify(currentEvidence,null,2);
 
     const blob = new Blob(
         [jsonData],
-        { type: "application/json" }
+        {type:"application/json"}
     );
 
     const downloadURL = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
 
     link.href = downloadURL;
@@ -582,12 +485,11 @@ function exportEvidence() {
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(downloadURL), 1000);
-
+    setTimeout(() => URL.revokeObjectURL(downloadURL),1000);
 }
 
 
-// STEP 10: Generate PDF Forensic Report
+// PDF FORENSIC REPORT EXPORT
 
 function exportPDF() {
 
@@ -597,7 +499,7 @@ function exportPDF() {
     }
 
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF library is unavailable. Please refresh the page and try again.");
+        alert("PDF library is unavailable. Please refresh the page.");
         return;
     }
 
@@ -606,229 +508,140 @@ function exportPDF() {
 
     try {
 
-        const { jsPDF } = window.jspdf;
+        const {jsPDF} = window.jspdf;
 
         const doc = new jsPDF({
-            orientation: "portrait",
-            unit: "mm",
-            format: "a4"
+            orientation:"portrait",
+            unit:"mm",
+            format:"a4"
         });
 
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
-
         const margin = 17;
-        const contentWidth = pageWidth - (margin * 2);
+        const contentWidth = pageWidth - margin * 2;
 
         let y = 20;
 
-        function addPageIfNeeded(requiredHeight) {
-
-            if (y + requiredHeight > pageHeight - 20) {
+        function addPageIfNeeded(height) {
+            if (y + height > pageHeight - 20) {
                 doc.addPage();
                 y = 20;
             }
-
         }
 
         function addTitle(text) {
-
             addPageIfNeeded(13);
-
-            doc.setFont("helvetica", "bold");
+            doc.setFont("helvetica","bold");
             doc.setFontSize(12);
-            doc.setTextColor(230, 105, 0);
-
-            doc.text(text, margin, y);
-
+            doc.setTextColor(230,105,0);
+            doc.text(text,margin,y);
             y += 9;
-
         }
 
-        function addField(label, value) {
+        function addField(label,value) {
 
             const safeValue = String(
-                value === undefined || value === null ? "Not available" : value
+                value === undefined || value === null
+                ? "Not available" : value
             );
 
-            doc.setFont("helvetica", "bold");
+            doc.setFont("helvetica","bold");
             doc.setFontSize(9);
-            doc.setTextColor(35, 50, 70);
 
-            const labelText = label + ":";
-
-            const valueLines = doc.splitTextToSize(
+            const lines = doc.splitTextToSize(
                 safeValue,
                 contentWidth - 4
             );
 
-            const requiredHeight = 6 + (valueLines.length * 4.5) + 5;
+            const requiredHeight = 11 + lines.length * 4.5;
 
             addPageIfNeeded(requiredHeight);
 
-            doc.text(labelText, margin, y);
+            doc.setTextColor(35,50,70);
+            doc.text(label + ":",margin,y);
             y += 5;
 
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(9);
-            doc.setTextColor(45, 55, 65);
+            doc.setFont("helvetica","normal");
+            doc.setTextColor(45,55,65);
+            doc.text(lines,margin,y);
 
-            doc.text(valueLines, margin, y);
-
-            y += (valueLines.length * 4.5) + 5;
-
+            y += lines.length * 4.5 + 5;
         }
 
-        // REPORT HEADER
+        doc.setFillColor(16,24,39);
+        doc.rect(0,0,pageWidth,39,"F");
 
-        doc.setFillColor(16, 24, 39);
-        doc.rect(0, 0, pageWidth, 39, "F");
-
-        doc.setTextColor(255, 121, 0);
-        doc.setFont("helvetica", "bold");
+        doc.setTextColor(255,121,0);
+        doc.setFont("helvetica","bold");
         doc.setFontSize(20);
+        doc.text("VIST-AI ImageGuard",margin,17);
 
-        doc.text("VIST-AI ImageGuard", margin, 17);
-
-        doc.setTextColor(255, 255, 255);
+        doc.setTextColor(255,255,255);
         doc.setFontSize(11);
+        doc.text("PRELIMINARY IMAGE FORENSIC REPORT",margin,26);
 
-        doc.text("PRELIMINARY IMAGE FORENSIC REPORT", margin, 26);
-
-        doc.setFont("helvetica", "normal");
+        doc.setFont("helvetica","normal");
         doc.setFontSize(8);
-
-        doc.text(
-            "Detect - Analyze - Verify - Evaluate - Report",
-            margin,
-            33
-        );
+        doc.text("Detect - Analyze - Verify - Evaluate - Report",margin,33);
 
         y = 49;
 
-        // REPORT INFORMATION
-
         addTitle("1. REPORT IDENTIFICATION");
-
-        addField("System", currentEvidence.system);
-        addField("Record Type", currentEvidence.recordType);
-        addField("Evidence ID", currentEvidence.evidenceID);
-        addField("Analysis Date (UTC)", currentEvidence.analysisDateTimeUTC);
-        addField("PDF Generated (UTC)", new Date().toISOString());
-
-        // ORIGINAL FILE
+        addField("System",currentEvidence.system);
+        addField("Record Type",currentEvidence.recordType);
+        addField("Evidence ID",currentEvidence.evidenceID);
+        addField("Analysis Date (UTC)",currentEvidence.analysisDateTimeUTC);
+        addField("PDF Generated (UTC)",new Date().toISOString());
 
         addTitle("2. ORIGINAL FILE INFORMATION");
-
-        addField("File Name", currentEvidence.originalFile.fileName);
-        addField("File Type", currentEvidence.originalFile.fileType);
-
-        addField(
-            "File Size",
-            currentEvidence.originalFile.fileSizeBytes.toLocaleString() + " bytes"
-        );
-
-        // IMAGE PROPERTIES
+        addField("File Name",currentEvidence.originalFile.fileName);
+        addField("File Type",currentEvidence.originalFile.fileType);
+        addField("File Size",currentEvidence.originalFile.fileSizeBytes.toLocaleString() + " bytes");
 
         addTitle("3. IMAGE PROPERTIES");
-
-        addField(
-            "Image Width",
-            currentEvidence.imageProperties.widthPixels + " pixels"
-        );
-
-        addField(
-            "Image Height",
-            currentEvidence.imageProperties.heightPixels + " pixels"
-        );
-
-        addField(
-            "Total Pixels",
-            currentEvidence.imageProperties.totalPixels.toLocaleString()
-        );
-
-        // IMAGE INTEGRITY
+        addField("Image Width",currentEvidence.imageProperties.widthPixels + " pixels");
+        addField("Image Height",currentEvidence.imageProperties.heightPixels + " pixels");
+        addField("Total Pixels",currentEvidence.imageProperties.totalPixels.toLocaleString());
 
         addTitle("4. IMAGE INTEGRITY");
-
-        addField("Hash Algorithm", currentEvidence.integrity.algorithm);
-        addField("SHA-256 Hash", currentEvidence.integrity.hash);
-        addField("Integrity Status", currentEvidence.integrity.status);
-
-        // METADATA
+        addField("Hash Algorithm",currentEvidence.integrity.algorithm);
+        addField("SHA-256 Hash",currentEvidence.integrity.hash);
+        addField("Integrity Status",currentEvidence.integrity.status);
 
         addTitle("5. EXIF METADATA INSPECTION");
-
-        addField(
-            "Metadata Status",
-            currentEvidence.metadataInspection.status
-        );
+        addField("Metadata Status",currentEvidence.metadataInspection.status);
 
         const metadata = currentEvidence.metadataInspection.supportedFields;
         const metadataKeys = Object.keys(metadata);
 
-        if (metadataKeys.length > 0) {
-
-            metadataKeys.forEach(key => {
-                addField(key, metadata[key]);
-            });
-
+        if (metadataKeys.length) {
+            metadataKeys.forEach(key => addField(key,metadata[key]));
         } else {
-
-            addField("Supported EXIF Fields", "No supported EXIF fields found.");
-
+            addField("Supported EXIF Fields","No supported EXIF fields found.");
         }
 
-        // FORENSIC EVALUATION
-
         addTitle("6. FORENSIC EVALUATION");
-
-        addField(
-            "AI Authenticity",
-            currentEvidence.forensicEvaluation.aiAuthenticity
-        );
-
-        addField(
-            "Manipulation Status",
-            currentEvidence.forensicEvaluation.manipulationStatus
-        );
-
-        addField(
-            "Research Status",
-            currentEvidence.forensicEvaluation.researchStatus
-        );
-
-        // LIMITATIONS
+        addField("AI Authenticity",currentEvidence.forensicEvaluation.aiAuthenticity);
+        addField("Manipulation Status",currentEvidence.forensicEvaluation.manipulationStatus);
+        addField("Research Status",currentEvidence.forensicEvaluation.researchStatus);
 
         addTitle("7. RESEARCH LIMITATIONS");
-
-        currentEvidence.limitations.forEach((item, index) => {
-            addField("Limitation " + (index + 1), item);
+        currentEvidence.limitations.forEach((item,index) => {
+            addField("Limitation " + (index + 1),item);
         });
 
-        // DISCLAIMER
-
         addTitle("8. IMPORTANT DISCLAIMER");
-
-        addField(
-            "Scope",
-            "This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody."
-        );
-
-        addField(
-            "Original Image",
-            "This PDF report contains the analysis record and does not contain the original image file."
-        );
-
-        // FOOTER ON ALL PAGES
+        addField("Scope","This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody.");
+        addField("Original Image","This PDF report contains the analysis record and does not contain the original image file.");
 
         const pageCount = doc.internal.getNumberOfPages();
 
         for (let page = 1; page <= pageCount; page++) {
 
             doc.setPage(page);
+            doc.setDrawColor(210,215,220);
 
-            doc.setDrawColor(210, 215, 220);
             doc.line(
                 margin,
                 pageHeight - 14,
@@ -836,9 +649,9 @@ function exportPDF() {
                 pageHeight - 14
             );
 
-            doc.setFont("helvetica", "normal");
+            doc.setFont("helvetica","normal");
             doc.setFontSize(8);
-            doc.setTextColor(110, 120, 130);
+            doc.setTextColor(110,120,130);
 
             doc.text(
                 "VIST-AI ImageGuard | Preliminary Research Report",
@@ -850,36 +663,193 @@ function exportPDF() {
                 "Page " + page + " of " + pageCount,
                 pageWidth - margin,
                 pageHeight - 8,
-                { align: "right" }
+                {align:"right"}
             );
-
         }
 
-        // DOWNLOAD PDF
-
-        const filename = currentEvidence.evidenceID + ".pdf";
-
-        doc.save(filename);
+        doc.save(currentEvidence.evidenceID + ".pdf");
 
     } catch (error) {
 
         alert("PDF generation failed: " + error.message);
 
     } finally {
+        button.disabled = false;
+    }
+}
+
+
+// MODULE 4: IMAGE INTEGRITY VERIFICATION
+
+async function verifyIntegrity() {
+
+    const jsonInput = document.getElementById("jsonInput");
+    const imageInput = document.getElementById("verifyImageInput");
+    const output = document.getElementById("verificationResult");
+    const button = document.getElementById("verifyButton");
+
+    const jsonFile = jsonInput.files[0];
+    const imageFile = imageInput.files[0];
+
+    if (!jsonFile || !imageFile) {
+        output.innerHTML = `
+            <div class="result-item status-error">
+                Please select both a JSON Evidence Record and an image.
+            </div>
+        `;
+        return;
+    }
+
+    if (jsonFile.size > 2 * 1024 * 1024) {
+        output.innerHTML = `
+            <div class="result-item status-error">
+                JSON file exceeds the 2 MB limit.
+            </div>
+        `;
+        return;
+    }
+
+    if (imageFile.size > 20 * 1024 * 1024) {
+        output.innerHTML = `
+            <div class="result-item status-error">
+                Image exceeds the 20 MB limit.
+            </div>
+        `;
+        return;
+    }
+
+    const allowedTypes = ["image/jpeg","image/png","image/webp"];
+
+    if (!allowedTypes.includes(imageFile.type)) {
+        output.innerHTML = `
+            <div class="result-item status-error">
+                Unsupported image format.
+            </div>
+        `;
+        return;
+    }
+
+    button.disabled = true;
+    output.textContent = "Verifying image integrity...";
+
+    try {
+
+        // Read JSON evidence record
+
+        const jsonText = await jsonFile.text();
+        const evidence = JSON.parse(jsonText);
+
+        // Validate expected evidence structure
+
+        if (
+            evidence.system !== "VIST-AI ImageGuard" ||
+            evidence.recordType !== "Preliminary Image Forensic Evidence Record" ||
+            !evidence.evidenceID ||
+            !evidence.originalFile ||
+            !evidence.integrity
+        ) {
+            throw new Error("This JSON does not contain a valid VIST-AI ImageGuard evidence record.");
+        }
+
+        if (
+            evidence.integrity.algorithm !== "SHA-256" ||
+            typeof evidence.integrity.hash !== "string" ||
+            !/^[a-fA-F0-9]{64}$/.test(evidence.integrity.hash)
+        ) {
+            throw new Error("The JSON record does not contain a valid SHA-256 hash.");
+        }
+
+        // Calculate selected image hash
+
+        const currentHash = await calculateSHA256(imageFile);
+
+        const recordedHash = evidence.integrity.hash.toLowerCase();
+
+        const hashMatches = currentHash === recordedHash;
+
+        // Display comparison
+
+        if (hashMatches) {
+
+            output.innerHTML = `
+                <div class="result-item">
+                    <h3 class="status-match">HASH MATCH</h3>
+                    The selected image has the same SHA-256 hash as the hash stored in the JSON Evidence Record.
+                </div>
+            `;
+
+        } else {
+
+            output.innerHTML = `
+                <div class="result-item">
+                    <h3 class="status-mismatch">HASH MISMATCH</h3>
+                    The selected image hash does not match the hash stored in the JSON Evidence Record.
+                </div>
+            `;
+
+        }
+
+        output.innerHTML += `
+
+            <div class="result-item">
+                <strong>Evidence ID:</strong><br>
+                <code>${escapeHTML(evidence.evidenceID)}</code>
+            </div>
+
+            <div class="result-item">
+                <strong>Recorded File Name:</strong><br>
+                ${escapeHTML(evidence.originalFile.fileName || "Not available")}
+            </div>
+
+            <div class="result-item">
+                <strong>Selected File Name:</strong><br>
+                ${escapeHTML(imageFile.name)}
+            </div>
+
+            <div class="result-item">
+                <strong>Recorded SHA-256:</strong><br>
+                <code>${escapeHTML(recordedHash)}</code>
+            </div>
+
+            <div class="result-item">
+                <strong>Calculated SHA-256:</strong><br>
+                <code>${escapeHTML(currentHash)}</code>
+            </div>
+
+            <div class="result-item">
+                <strong>Verification Time (UTC):</strong><br>
+                ${new Date().toISOString()}
+            </div>
+
+            <div class="result-item">
+                <strong>Verification Scope:</strong><br>
+                SHA-256 byte-level comparison only. This result does not establish image authenticity, provenance or legal chain of custody.
+            </div>
+        `;
+
+    } catch (error) {
+
+        output.innerHTML = `
+            <div class="result-item status-error">
+                <strong>Verification Error:</strong><br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+
+    } finally {
 
         button.disabled = false;
 
     }
-
 }
 
 
-window.addEventListener("beforeunload", function() {
+// CLEAN UP PREVIEW URL
 
+window.addEventListener("beforeunload",function() {
     if (currentPreviewURL) {
         URL.revokeObjectURL(currentPreviewURL);
     }
-
 });
 
 </script>
