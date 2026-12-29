@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 body { margin:0; font-family:Arial,sans-serif; background:#101827; color:#fff; }
 header { text-align:center; padding:28px 15px; background:#17243a; border-bottom:2px solid #ff7900; }
 header h1,h2,h3 { color:#ff7900; }
@@ -23,17 +23,19 @@ button:disabled { opacity:.6; cursor:wait; }
 .secondary-button { background:#2563a6; }
 .pdf-button { background:#16804a; }
 .verify-button { background:#7c3aed; }
-#result { margin-top:22px; line-height:1.8; overflow-wrap:anywhere; }
+#result,#verificationResult { margin-top:22px; line-height:1.8; overflow-wrap:anywhere; }
 .result-item { padding:12px; background:#263951; border-radius:7px; margin:8px 0; overflow-wrap:anywhere; }
 code { color:#7dd3fc; word-break:break-all; }
 .preview-box { display:none; margin-top:22px; padding:18px; background:#263951; border-radius:10px; text-align:center; }
 #previewImage { max-width:100%; max-height:450px; object-fit:contain; border-radius:8px; }
 .preview-note { color:#cbd5e1; font-size:13px; line-height:1.6; }
 #evidenceSection { display:none; margin-top:22px; }
-#verificationResult { margin-top:18px; line-height:1.8; overflow-wrap:anywhere; }
 .status-match { color:#4ade80; font-weight:bold; }
 .status-mismatch { color:#f87171; font-weight:bold; }
 .status-error { color:#fbbf24; font-weight:bold; }
+.metadata-group { margin-top:20px; }
+.metadata-group h3 { border-bottom:1px solid #52647a; padding-bottom:8px; }
+.metadata-empty { color:#fbbf24; }
 footer { text-align:center; padding:25px; color:#94a3b8; font-size:13px; }
 </style>
 </head>
@@ -85,7 +87,7 @@ JSON and PDF exports contain the analysis record. They do not contain the origin
 </section>
 
 
-<!-- MODULE 4: IMAGE INTEGRITY VERIFICATION -->
+<!-- MODULE 4 -->
 
 <section class="panel">
 <h2>Module 4 — Image Integrity Verification</h2>
@@ -95,11 +97,9 @@ Verify whether an image has the same SHA-256 hash as the hash recorded in a prev
 </p>
 
 <h3>Step 1 — Select JSON Evidence Record</h3>
-
 <input type="file" id="jsonInput" accept=".json,application/json">
 
 <h3>Step 2 — Select Original Image</h3>
-
 <input type="file" id="verifyImageInput" accept="image/jpeg,image/png,image/webp">
 
 <button id="verifyButton" class="verify-button" onclick="verifyIntegrity()">
@@ -111,8 +111,41 @@ Waiting for JSON record and image...
 </div>
 
 <p class="preview-note">
-HASH MATCH means the selected image has the same SHA-256 hash as the hash stored in the selected JSON record.
+HASH MATCH means the selected image has the same SHA-256 hash as the hash stored in the JSON record.
 HASH MISMATCH means the hashes differ. This test does not establish image authenticity or legal chain of custody.
+</p>
+</section>
+
+
+<!-- MODULE 5 -->
+
+<section class="panel">
+<h2>Module 5 — Advanced Metadata Inspection</h2>
+
+<p>
+Inspect available image metadata, including camera information, timestamps, GPS fields, software and photographic settings.
+</p>
+
+<div class="result-item">
+<strong>Metadata Categories:</strong>
+<ul>
+<li>Camera Make and Model</li>
+<li>Date and Time Information</li>
+<li>GPS Location Fields</li>
+<li>Software and Editing Information</li>
+<li>Image Orientation</li>
+<li>Lens Information</li>
+<li>Exposure and ISO Information</li>
+<li>Other Supported Metadata</li>
+</ul>
+</div>
+
+<div id="advancedMetadata" aria-live="polite">
+<p>Run Image Forensic Intake to inspect metadata.</p>
+</div>
+
+<p class="preview-note">
+Metadata availability depends on the original image format, device, software and file processing history. Missing metadata does not establish authenticity or falsity. GPS fields are displayed only when present in supported metadata.
 </p>
 </section>
 
@@ -121,7 +154,7 @@ HASH MISMATCH means the hashes differ. This test does not establish image authen
 <h2>ImageGuard Research Modules</h2>
 <ul>
 <li>Image Integrity</li>
-<li>Metadata Inspection</li>
+<li>Advanced Metadata Inspection</li>
 <li>AI-Generated Image Research</li>
 <li>Image Manipulation Analysis</li>
 <li>Forensic Evaluation</li>
@@ -155,11 +188,11 @@ let currentEvidence = null;
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
     })[character]);
 }
 
@@ -178,10 +211,7 @@ function createEvidenceID() {
 async function calculateSHA256(file) {
     const buffer = await file.arrayBuffer();
 
-    const hashBuffer = await crypto.subtle.digest(
-        "SHA-256",
-        buffer
-    );
+    const hashBuffer = await crypto.subtle.digest("SHA-256",buffer);
 
     return Array.from(new Uint8Array(hashBuffer))
         .map(byte => byte.toString(16).padStart(2,"0"))
@@ -189,7 +219,241 @@ async function calculateSHA256(file) {
 }
 
 
-// MODULE 1, 2 AND 3: IMAGE ANALYSIS
+// MODULE 5: ADVANCED METADATA INSPECTION
+
+function getMetadataValue(tag) {
+
+    if (!tag) return null;
+
+    if (tag.description !== undefined && tag.description !== null) {
+        return String(tag.description);
+    }
+
+    if (tag.value !== undefined && tag.value !== null) {
+        if (Array.isArray(tag.value)) {
+            return tag.value.join(", ");
+        }
+        return String(tag.value);
+    }
+
+    return null;
+}
+
+function inspectAdvancedMetadata(buffer) {
+
+    const categories = {
+        "Camera Information": [
+            "Make","Model","CameraSerialNumber",
+            "BodySerialNumber","LensModel","LensMake",
+            "LensSerialNumber"
+        ],
+
+        "Date and Time": [
+            "DateTimeOriginal","DateTimeDigitized",
+            "DateTime","CreateDate","ModifyDate",
+            "OffsetTime","OffsetTimeOriginal",
+            "SubSecTimeOriginal"
+        ],
+
+        "GPS Information": [
+            "GPSLatitude","GPSLatitudeRef",
+            "GPSLongitude","GPSLongitudeRef",
+            "GPSAltitude","GPSAltitudeRef",
+            "GPSDateStamp","GPSTimeStamp",
+            "GPSImgDirection","GPSProcessingMethod"
+        ],
+
+        "Software and Editing": [
+            "Software","ProcessingSoftware",
+            "HostComputer","CreatorTool",
+            "ModifyDate","History"
+        ],
+
+        "Image Properties": [
+            "Orientation","ImageWidth","ImageHeight",
+            "ExifImageWidth","ExifImageHeight",
+            "ColorSpace","PhotometricInterpretation",
+            "Compression","BitsPerSample"
+        ],
+
+        "Exposure and Photography": [
+            "ExposureTime","FNumber","ISO",
+            "PhotographicSensitivity","ShutterSpeedValue",
+            "ApertureValue","ExposureProgram",
+            "ExposureMode","ExposureBiasValue",
+            "FocalLength","FocalLengthIn35mmFilm",
+            "Flash","WhiteBalance","MeteringMode"
+        ]
+    };
+
+    const output = {
+        status:"Inspection completed",
+        supportedFields:{},
+        groups:{},
+        totalFields:0,
+        unavailableCategories:[]
+    };
+
+    try {
+
+        if (typeof ExifReader === "undefined") {
+            throw new Error("EXIF library is unavailable.");
+        }
+
+        const tags = ExifReader.load(buffer);
+
+        if (!tags || typeof tags !== "object") {
+            throw new Error("No readable metadata structure returned.");
+        }
+
+        const usedTags = new Set();
+
+        // Inspect known metadata categories
+
+        Object.entries(categories).forEach(([category,names]) => {
+
+            const group = {};
+
+            names.forEach(name => {
+
+                if (tags[name]) {
+
+                    const value = getMetadataValue(tags[name]);
+
+                    if (value !== null) {
+                        group[name] = value;
+                        output.supportedFields[name] = value;
+                        usedTags.add(name);
+                    }
+                }
+            });
+
+            if (Object.keys(group).length > 0) {
+                output.groups[category] = group;
+            } else {
+                output.unavailableCategories.push(category);
+            }
+        });
+
+        // Inspect additional supported fields
+
+        const otherFields = {};
+
+        Object.entries(tags).forEach(([name,tag]) => {
+
+            if (usedTags.has(name)) return;
+
+            if (!tag || typeof tag !== "object") return;
+
+            const value = getMetadataValue(tag);
+
+            if (value !== null && value !== "") {
+
+                otherFields[name] = value;
+                output.supportedFields[name] = value;
+            }
+        });
+
+        if (Object.keys(otherFields).length > 0) {
+            output.groups["Other Supported Metadata"] = otherFields;
+        } else {
+            output.unavailableCategories.push("Other Supported Metadata");
+        }
+
+        output.totalFields = Object.keys(output.supportedFields).length;
+
+        output.status = output.totalFields > 0
+            ? "Supported metadata fields found"
+            : "No supported metadata fields found";
+
+    } catch (error) {
+
+        output.status = "Inspection unavailable";
+        output.error = error.message;
+    }
+
+    return output;
+}
+
+
+function renderAdvancedMetadata(metadata) {
+
+    const container = document.getElementById("advancedMetadata");
+
+    if (metadata.error) {
+        container.innerHTML = `
+            <div class="result-item status-error">
+                Metadata inspection unavailable:<br>
+                ${escapeHTML(metadata.error)}
+            </div>
+        `;
+        return;
+    }
+
+    if (metadata.totalFields === 0) {
+
+        container.innerHTML = `
+            <div class="result-item metadata-empty">
+                No supported metadata fields found.
+            </div>
+            <div class="result-item">
+                This does not mean that the image is fake or manipulated.
+            </div>
+        `;
+        return;
+    }
+
+    let html = `
+        <div class="result-item">
+            <strong>Metadata Status:</strong><br>
+            ${escapeHTML(metadata.status)}
+        </div>
+
+        <div class="result-item">
+            <strong>Total Supported Fields:</strong><br>
+            ${metadata.totalFields}
+        </div>
+    `;
+
+    Object.entries(metadata.groups).forEach(([category,fields]) => {
+
+        html += `
+            <div class="metadata-group">
+                <h3>${escapeHTML(category)}</h3>
+        `;
+
+        Object.entries(fields).forEach(([name,value]) => {
+
+            html += `
+                <div class="result-item">
+                    <strong>${escapeHTML(name)}:</strong><br>
+                    ${escapeHTML(value)}
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+    });
+
+    html += `
+        <div class="result-item">
+            <strong>Unavailable Categories:</strong><br>
+            ${metadata.unavailableCategories.length
+                ? metadata.unavailableCategories.map(escapeHTML).join(", ")
+                : "None"}
+        </div>
+
+        <p class="preview-note">
+            Only metadata fields returned by the inspection library are displayed.
+            Missing fields are not evidence of manipulation.
+        </p>
+    `;
+
+    container.innerHTML = html;
+}
+
+
+// MODULE 1, 2, 3 AND 5: IMAGE ANALYSIS
 
 async function analyzeImage() {
 
@@ -223,6 +487,8 @@ async function analyzeImage() {
     button.disabled = true;
     evidenceSection.style.display = "none";
     result.textContent = "Analyzing image...";
+    document.getElementById("advancedMetadata").textContent =
+        "Inspecting metadata...";
 
     try {
 
@@ -247,112 +513,67 @@ async function analyzeImage() {
         const imageHeight = image.naturalHeight;
         const totalPixels = imageWidth * imageHeight;
 
-        let metadataHTML = "";
-        let metadataStatus = "No supported EXIF fields found";
-        let metadataFields = {};
+        // Advanced metadata inspection
 
-        try {
+        const advancedMetadata = inspectAdvancedMetadata(buffer);
 
-            if (typeof ExifReader === "undefined") {
-                throw new Error("EXIF library is unavailable.");
-            }
+        renderAdvancedMetadata(advancedMetadata);
 
-            const tags = ExifReader.load(buffer);
+        const metadataStatus = advancedMetadata.status;
 
-            const fields = [
-                ["Camera Make",tags.Make],
-                ["Camera Model",tags.Model],
-                ["Date Taken",tags.DateTimeOriginal],
-                ["Date Modified",tags.DateTime],
-                ["Software",tags.Software],
-                ["Orientation",tags.Orientation],
-                ["Lens Model",tags.LensModel]
-            ];
-
-            const availableFields = fields.filter(
-                ([label,tag]) => tag && tag.description !== undefined
-            );
-
-            if (availableFields.length > 0) {
-
-                metadataStatus = "Supported EXIF fields found";
-
-                availableFields.forEach(([label,tag]) => {
-                    metadataFields[label] = String(tag.description);
-                });
-
-                metadataHTML = availableFields.map(([label,tag]) => `
-                    <div class="result-item">
-                        <strong>${escapeHTML(label)}:</strong><br>
-                        ${escapeHTML(String(tag.description))}
-                    </div>
-                `).join("");
-
-            } else {
-
-                metadataHTML = `
-                    <div class="result-item">
-                        No supported EXIF fields found.
-                    </div>
-                `;
-            }
-
-        } catch (metadataError) {
-
-            metadataStatus = "Inspection unavailable";
-
-            metadataHTML = `
-                <div class="result-item">
-                    Metadata inspection unavailable:
-                    ${escapeHTML(metadataError.message)}
-                </div>
-            `;
-        }
+        const metadataFields = advancedMetadata.supportedFields;
 
         const analysisDate = new Date().toISOString();
 
         currentEvidence = {
-            system: "VIST-AI ImageGuard",
-            recordType: "Preliminary Image Forensic Evidence Record",
-            evidenceID: createEvidenceID(),
-            analysisDateTimeUTC: analysisDate,
+            system:"VIST-AI ImageGuard",
+            recordType:"Preliminary Image Forensic Evidence Record",
+            evidenceID:createEvidenceID(),
+            analysisDateTimeUTC:analysisDate,
 
-            originalFile: {
-                fileName: file.name,
-                fileType: file.type,
-                fileSizeBytes: file.size
+            originalFile:{
+                fileName:file.name,
+                fileType:file.type,
+                fileSizeBytes:file.size
             },
 
-            imageProperties: {
-                widthPixels: imageWidth,
-                heightPixels: imageHeight,
-                totalPixels: totalPixels
+            imageProperties:{
+                widthPixels:imageWidth,
+                heightPixels:imageHeight,
+                totalPixels:totalPixels
             },
 
-            integrity: {
-                algorithm: "SHA-256",
-                hash: hash,
-                status: "Hash generated successfully"
+            integrity:{
+                algorithm:"SHA-256",
+                hash:hash,
+                status:"Hash generated successfully"
             },
 
-            metadataInspection: {
-                status: metadataStatus,
-                supportedFields: metadataFields
+            metadataInspection:{
+                status:metadataStatus,
+                supportedFields:metadataFields,
+                groups:advancedMetadata.groups,
+                totalFields:advancedMetadata.totalFields,
+                unavailableCategories:advancedMetadata.unavailableCategories
             },
 
-            forensicEvaluation: {
-                aiAuthenticity: "Not evaluated",
-                manipulationStatus: "Not evaluated",
-                researchStatus: "Preliminary technical inspection only"
+            forensicEvaluation:{
+                aiAuthenticity:"Not evaluated",
+                manipulationStatus:"Not evaluated",
+                researchStatus:"Preliminary technical inspection only"
             },
 
-            limitations: [
+            limitations:[
                 "No AI image detection performed.",
                 "No image manipulation classification performed.",
-                "EXIF absence does not establish image authenticity or falsity.",
+                "Metadata absence does not establish image authenticity or falsity.",
+                "Metadata values may be missing, altered or unreliable.",
+                "GPS information is displayed only when supported metadata is available.",
                 "This record does not independently establish chain of custody."
             ]
         };
+
+        // Preliminary inspection display
 
         result.innerHTML = `
             <h3>Preliminary File Inspection</h3>
@@ -392,12 +613,16 @@ async function analyzeImage() {
                 <code>${hash}</code>
             </div>
 
-            <h3>EXIF Metadata Inspection</h3>
-            ${metadataHTML}
+            <h3>Advanced EXIF Metadata Inspection</h3>
 
             <div class="result-item">
-                <strong>Integrity Record:</strong><br>
-                SHA-256 hash generated successfully.
+                <strong>Metadata Status:</strong><br>
+                ${escapeHTML(metadataStatus)}
+            </div>
+
+            <div class="result-item">
+                <strong>Supported Metadata Fields:</strong><br>
+                ${advancedMetadata.totalFields}
             </div>
 
             <div class="result-item">
@@ -413,6 +638,8 @@ async function analyzeImage() {
             <p><strong>Research Status:</strong>
             Preliminary technical inspection only.</p>
         `;
+
+        // Evidence record display
 
         document.getElementById("evidenceRecord").innerHTML = `
             <div class="result-item">
@@ -438,6 +665,11 @@ async function analyzeImage() {
             <div class="result-item">
                 <strong>Metadata Status:</strong><br>
                 ${escapeHTML(metadataStatus)}
+            </div>
+
+            <div class="result-item">
+                <strong>Metadata Fields:</strong><br>
+                ${advancedMetadata.totalFields}
             </div>
 
             <div class="result-item">
@@ -609,16 +841,23 @@ function exportPDF() {
         addField("SHA-256 Hash",currentEvidence.integrity.hash);
         addField("Integrity Status",currentEvidence.integrity.status);
 
-        addTitle("5. EXIF METADATA INSPECTION");
+        addTitle("5. ADVANCED METADATA INSPECTION");
         addField("Metadata Status",currentEvidence.metadataInspection.status);
+        addField("Total Supported Fields",currentEvidence.metadataInspection.totalFields);
 
-        const metadata = currentEvidence.metadataInspection.supportedFields;
-        const metadataKeys = Object.keys(metadata);
+        const metadataGroups = currentEvidence.metadataInspection.groups || {};
 
-        if (metadataKeys.length) {
-            metadataKeys.forEach(key => addField(key,metadata[key]));
-        } else {
-            addField("Supported EXIF Fields","No supported EXIF fields found.");
+        Object.entries(metadataGroups).forEach(([group,fields]) => {
+
+            addTitle(group);
+
+            Object.entries(fields).forEach(([name,value]) => {
+                addField(name,value);
+            });
+        });
+
+        if (currentEvidence.metadataInspection.totalFields === 0) {
+            addField("Metadata Result","No supported metadata fields found.");
         }
 
         addTitle("6. FORENSIC EVALUATION");
@@ -633,6 +872,7 @@ function exportPDF() {
 
         addTitle("8. IMPORTANT DISCLAIMER");
         addField("Scope","This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody.");
+        addField("Metadata","Metadata values may be missing, altered or unreliable. Metadata alone does not establish image provenance.");
         addField("Original Image","This PDF report contains the analysis record and does not contain the original image file.");
 
         const pageCount = doc.internal.getNumberOfPages();
@@ -734,12 +974,8 @@ async function verifyIntegrity() {
 
     try {
 
-        // Read JSON evidence record
-
         const jsonText = await jsonFile.text();
         const evidence = JSON.parse(jsonText);
-
-        // Validate expected evidence structure
 
         if (
             evidence.system !== "VIST-AI ImageGuard" ||
@@ -759,35 +995,21 @@ async function verifyIntegrity() {
             throw new Error("The JSON record does not contain a valid SHA-256 hash.");
         }
 
-        // Calculate selected image hash
-
         const currentHash = await calculateSHA256(imageFile);
-
         const recordedHash = evidence.integrity.hash.toLowerCase();
-
         const hashMatches = currentHash === recordedHash;
 
-        // Display comparison
-
-        if (hashMatches) {
-
-            output.innerHTML = `
-                <div class="result-item">
-                    <h3 class="status-match">HASH MATCH</h3>
-                    The selected image has the same SHA-256 hash as the hash stored in the JSON Evidence Record.
-                </div>
-            `;
-
-        } else {
-
-            output.innerHTML = `
-                <div class="result-item">
-                    <h3 class="status-mismatch">HASH MISMATCH</h3>
-                    The selected image hash does not match the hash stored in the JSON Evidence Record.
-                </div>
-            `;
-
-        }
+        output.innerHTML = hashMatches ? `
+            <div class="result-item">
+                <h3 class="status-match">HASH MATCH</h3>
+                The selected image has the same SHA-256 hash as the hash stored in the JSON Evidence Record.
+            </div>
+        ` : `
+            <div class="result-item">
+                <h3 class="status-mismatch">HASH MISMATCH</h3>
+                The selected image hash does not match the hash stored in the JSON Evidence Record.
+            </div>
+        `;
 
         output.innerHTML += `
 
@@ -837,9 +1059,7 @@ async function verifyIntegrity() {
         `;
 
     } finally {
-
         button.disabled = false;
-
     }
 }
 
