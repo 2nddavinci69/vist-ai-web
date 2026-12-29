@@ -14,8 +14,8 @@ header h1,h2,h3{color:#ff7900}.container{max-width:900px;margin:35px auto;paddin
 input[type=file]{width:100%;padding:15px;background:white;color:#111827;border-radius:8px;margin:8px 0}
 button{margin-top:18px;padding:14px 20px;border:0;border-radius:7px;background:#ff7900;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.secondary-button{background:#2563a6}.pdf-button{background:#16804a}
-.verify-button{background:#7c3aed}.validate-button{background:#0d9488}.compare-button{background:#b45309}
-#result,#verificationResult,#validationResult,#comparisonResult,#advancedMetadata{margin-top:22px;line-height:1.8;overflow-wrap:anywhere}
+.verify-button{background:#7c3aed}.validate-button{background:#0d9488}.compare-button{background:#b45309}.research-button{background:#7c3aed}
+#result,#verificationResult,#validationResult,#comparisonResult,#advancedMetadata,#researchResult{margin-top:22px;line-height:1.8;overflow-wrap:anywhere}
 .result-item{padding:12px;background:#263951;border-radius:7px;margin:8px 0;overflow-wrap:anywhere}
 code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22px;padding:18px;background:#263951;border-radius:10px;text-align:center}
 #previewImage{max-width:100%;max-height:450px;object-fit:contain;border-radius:8px}
@@ -23,13 +23,13 @@ code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22p
 .status-match,.status-valid{color:#4ade80;font-weight:bold}.status-mismatch,.status-error{color:#f87171;font-weight:bold}
 .status-warning{color:#fbbf24;font-weight:bold}.metadata-group{margin-top:20px}
 .metadata-group h3{border-bottom:1px solid #52647a;padding-bottom:8px}.validation-list{padding-left:22px}
-.validation-list li{margin:7px 0;overflow-wrap:anywhere}footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
+.validation-list li{margin:7px 0;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
 </style>
 </head>
 <body>
 <header><h1>VIST-AI ImageGuard</h1><p>AI Image Authenticity &amp; Digital Forensic Evaluation</p><p>Detect • Analyze • Verify • Evaluate • Report</p></header>
 <main class="container">
-
 <section class="panel">
 <h2>Image Forensic Intake</h2><p>Select an image for preliminary technical inspection.</p>
 <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
@@ -43,8 +43,7 @@ code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22p
 </section>
 
 <section class="panel">
-<h2>Module 4 — Image Integrity Verification</h2>
-<p>Compare a selected image's current SHA-256 hash with the hash in a previously exported JSON Evidence Record.</p>
+<h2>Module 4 — Image Integrity Verification</h2><p>Compare a selected image's current SHA-256 hash with the hash in a previously exported JSON Evidence Record.</p>
 <h3>Step 1 — Select JSON Evidence Record</h3><input type="file" id="jsonInput" accept=".json,application/json">
 <h3>Step 2 — Select Original Image</h3><input type="file" id="verifyImageInput" accept="image/jpeg,image/png,image/webp">
 <button id="verifyButton" class="verify-button" onclick="verifyIntegrity()">Verify Image Integrity</button>
@@ -53,16 +52,14 @@ code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22p
 </section>
 
 <section class="panel">
-<h2>Module 5 — Advanced Metadata Inspection</h2>
-<p>Inspect available image metadata, including camera information, timestamps, GPS fields, software and photographic settings.</p>
+<h2>Module 5 — Advanced Metadata Inspection</h2><p>Inspect available image metadata, including camera information, timestamps, GPS fields, software and photographic settings.</p>
 <div class="result-item"><strong>Metadata Categories:</strong><ul><li>Camera Make and Model</li><li>Date and Time Information</li><li>GPS Location Fields</li><li>Software and Editing Information</li><li>Image Orientation</li><li>Lens Information</li><li>Exposure and ISO Information</li><li>Other Supported Metadata</li></ul></div>
 <div id="advancedMetadata" aria-live="polite">Run Image Forensic Intake to inspect metadata.</div>
 <p class="preview-note">Metadata availability depends on format, device, software and processing history. Missing metadata does not establish authenticity or falsity.</p>
 </section>
 
 <section class="panel">
-<h2>Module 6 — Evidence Record Validation &amp; Consistency Checks</h2>
-<p>Inspect a JSON Evidence Record's structure, required fields, hash format and internal consistency.</p>
+<h2>Module 6 — Evidence Record Validation &amp; Consistency Checks</h2><p>Inspect a JSON Evidence Record's structure, required fields, hash format and internal consistency.</p>
 <input type="file" id="validationJsonInput" accept=".json,application/json">
 <button id="validateButton" class="validate-button" onclick="validateEvidenceRecord()">Validate Evidence Record</button>
 <div id="validationResult" aria-live="polite">Waiting for JSON Evidence Record...</div>
@@ -70,8 +67,7 @@ code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22p
 </section>
 
 <section class="panel">
-<h2>Module 7 — Evidence Comparison &amp; Change Detection</h2>
-<p>Select two JSON Evidence Records and their corresponding original images. The module compares record fields and metadata, then recalculates both image hashes.</p>
+<h2>Module 7 — Evidence Comparison &amp; Change Detection</h2><p>Select two JSON Evidence Records and their corresponding original images. The module compares record fields and metadata, then recalculates both image hashes.</p>
 <h3>Evidence Record A — JSON</h3><input type="file" id="compareJsonA" accept=".json,application/json">
 <h3>Original Image A</h3><input type="file" id="compareImageA" accept="image/jpeg,image/png,image/webp">
 <h3>Evidence Record B — JSON</h3><input type="file" id="compareJsonB" accept=".json,application/json">
@@ -79,19 +75,30 @@ code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22p
 <button id="compareButton" class="compare-button" onclick="compareEvidence()">Compare Evidence Records</button>
 <button id="comparisonExportButton" class="secondary-button" onclick="exportComparison()" disabled>Export Comparison Report (JSON)</button>
 <div id="comparisonResult" aria-live="polite">Waiting for two JSON records and two original images...</div>
-<p class="preview-note">This module reports observable differences. A difference or hash mismatch does not by itself prove manipulation, falsity or authenticity. A matching hash only shows byte-level equality against the supplied record.</p>
+<p class="preview-note">This module reports observable differences. A difference or hash mismatch does not by itself prove manipulation, falsity or authenticity.</p>
+</section>
+
+<section class="panel">
+<h2>Module 8 — AI-Generated Image Research</h2>
+<p>Conduct a preliminary, indicator-based technical review. This module does not make a definitive AI-generated or human-created classification.</p>
+<h3>Select image for Module 8 research</h3>
+<input type="file" id="researchImageInput" accept="image/jpeg,image/png,image/webp">
+<button id="researchButton" class="research-button" onclick="runImageResearch()">Run AI Image Research</button>
+<button id="researchExportButton" class="secondary-button" onclick="exportResearch()" disabled>Export Research Report (JSON)</button>
+<div id="researchResult" aria-live="polite">Waiting for an image...</div>
+<p class="preview-note"><strong>Important:</strong> Metadata clues, file structure, visual statistics and credential markers are indicators only. They cannot independently prove AI generation. C2PA signature verification is not performed by this prototype.</p>
 </section>
 
 <section class="panel">
 <h2>ImageGuard Research Modules</h2>
-<ul><li>Image Integrity</li><li>Advanced Metadata Inspection</li><li>AI-Generated Image Research</li><li>Image Manipulation Analysis</li><li>Forensic Evaluation</li><li>Evidence Reporting</li><li>Original Image Preview</li><li>Evidence Preservation</li><li>Evidence Hash Verification</li><li>Evidence Record Validation</li><li>Evidence Comparison &amp; Change Detection</li></ul>
-<p>AI detection and forensic classification are not yet implemented in this prototype.</p>
+<ul><li>Image Integrity</li><li>Advanced Metadata Inspection</li><li>AI-Generated Image Research</li><li>Image Manipulation Analysis</li><li>Forensic Evaluation</li><li>Evidence Reporting</li><li>Original Image Preview</li><li>Evidence Preservation</li><li>Evidence Hash Verification</li><li>Evidence Record Validation</li><li>Evidence Comparison &amp; Change Detection</li><li>AI-Generated Image Research Indicators</li></ul>
+<p>AI detection and forensic classification are not implemented. Module 8 performs preliminary technical indicator research only.</p>
 </section>
 </main>
 <footer>VIST-AI Global Forensic AI Tester<br>ImageGuard Research Module<br>© 2026 VIST-AI</footer>
 
 <script>
-let currentPreviewURL=null,currentEvidence=null,currentComparison=null;
+let currentPreviewURL=null,currentEvidence=null,currentComparison=null,currentResearch=null;
 const allowedTypes=["image/jpeg","image/png","image/webp"];
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function isObject(v){return v!==null&&typeof v==="object"&&!Array.isArray(v);}
@@ -198,7 +205,7 @@ function validateEvidenceObject(e){
  if(!isObject(e.integrity))err("Integrity information is missing.");else{if(e.integrity.algorithm!=="SHA-256")err("Integrity algorithm must be SHA-256.");if(typeof e.integrity.hash!=="string"||!/^[a-f0-9]{64}$/i.test(e.integrity.hash))err("SHA-256 hash must contain 64 hexadecimal characters.");if(typeof e.integrity.status!=="string"||!e.integrity.status.trim())warn("Integrity status description is missing.");}
  if(!isObject(e.metadataInspection))err("Metadata inspection section is missing.");else{const m=e.metadataInspection;if(typeof m.status!=="string")err("Metadata status is invalid.");if(!isObject(m.supportedFields))err("Supported metadata fields must be an object.");if(!isObject(m.groups))err("Metadata groups must be an object.");if(!Number.isSafeInteger(m.totalFields)||m.totalFields<0)err("Metadata totalFields is invalid.");if(!Array.isArray(m.unavailableCategories))err("Unavailable categories must be an array.");
  if(isObject(m.supportedFields)&&Number.isSafeInteger(m.totalFields)&&Object.keys(m.supportedFields).length!==m.totalFields)err("Metadata totalFields does not match supportedFields.");
- if(isObject(m.supportedFields)&&isObject(m.groups)){const grouped={};Object.entries(m.groups).forEach(([g,fs])=>{if(!isObject(fs)){err("Metadata group '"+g+"' is invalid.");return;}Object.entries(fs).forEach(([k,v])=>{if(Object.prototype.hasOwnProperty.call(grouped,k)&&grouped[k]!==v)warn("Metadata field '"+k+"' appears in multiple groups with different values.");grouped[k]=v;if(!Object.prototype.hasOwnProperty.call(m.supportedFields,k))err("Grouped field '"+k+"' is missing from supportedFields.");else if(m.supportedFields[k]!==v)err("Metadata value '"+k+"' differs between group and supportedFields.");});});Object.keys(m.supportedFields).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(grouped,k))warn("Supported field '"+k+"' is not in a metadata group.");});if(Object.keys(grouped).length!==Object.keys(m.supportedFields).length)warn("Unique grouped metadata count differs from supportedFields.");}
+ if(isObject(m.supportedFields)&&isObject(m.groups)){const grouped={};Object.entries(m.groups).forEach(([g,fs])=>{if(!isObject(fs)){err("Metadata group '"+g+"' is invalid.");return;}Object.entries(fs).forEach(([k,v])=>{grouped[k]=v;if(!Object.prototype.hasOwnProperty.call(m.supportedFields,k))err("Grouped field '"+k+"' is missing from supportedFields.");else if(m.supportedFields[k]!==v)err("Metadata value '"+k+"' differs between group and supportedFields.");});});Object.keys(m.supportedFields).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(grouped,k))warn("Supported field '"+k+"' is not in a metadata group.");});}
  if(isObject(m.groups)&&Array.isArray(m.unavailableCategories))m.unavailableCategories.forEach(c=>{if(Object.prototype.hasOwnProperty.call(m.groups,c))err("Category '"+c+"' is both available and unavailable.");});
  if(!m.gpsPrivacyNotice||typeof m.gpsPrivacyNotice!=="string")warn("GPS privacy notice is not included.");}
  if(!isObject(e.forensicEvaluation))err("Forensic evaluation section is missing.");else["aiAuthenticity","manipulationStatus","researchStatus"].forEach(k=>{if(typeof e.forensicEvaluation[k]!=="string"||!e.forensicEvaluation[k].trim())err("Forensic evaluation field '"+k+"' is missing.");});
@@ -219,14 +226,7 @@ async function validateEvidenceRecord(){
 function flattenMetadata(e){const src=e?.metadataInspection?.supportedFields;return isObject(src)?src:{};}
 function compareField(a,b){if(a===undefined&&b!==undefined)return"NEW";if(a!==undefined&&b===undefined)return"MISSING";if(a!==b)return"CHANGED";return"SAME";}
 function isEmptyMetadataValue(v){return v===null||v===undefined||(typeof v==="string"&&v.trim()==="");}
-function classifyMetadataField(a,b,hasA,hasB){
- if(hasA&&!hasB)return"ONLY IN A";
- if(!hasA&&hasB)return"ONLY IN B";
- if(!hasA&&!hasB)return"SAME";
- if(isEmptyMetadataValue(a)&&isEmptyMetadataValue(b))return"EMPTY";
- if(a!==b)return"CHANGED";
- return"SAME";
-}
+function classifyMetadataField(a,b,hasA,hasB){if(hasA&&!hasB)return"ONLY IN A";if(!hasA&&hasB)return"ONLY IN B";if(!hasA&&!hasB)return"SAME";if(isEmptyMetadataValue(a)&&isEmptyMetadataValue(b))return"EMPTY";if(a!==b)return"CHANGED";return"SAME";}
 function displayMetadataValue(v,present){if(!present)return"Not present";if(isEmptyMetadataValue(v))return"Empty";return String(v);}
 async function compareEvidence(){
  const ja=document.getElementById("compareJsonA").files[0],jb=document.getElementById("compareJsonB").files[0],ia=document.getElementById("compareImageA").files[0],ib=document.getElementById("compareImageB").files[0],out=document.getElementById("comparisonResult"),btn=document.getElementById("compareButton"),exportBtn=document.getElementById("comparisonExportButton");
@@ -234,43 +234,68 @@ async function compareEvidence(){
  if(!allowedTypes.includes(ia.type)||!allowedTypes.includes(ib.type)||ia.size>20*1024*1024||ib.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Both images must be JPEG, PNG or WebP and no larger than 20 MB.</div>';return;}
  btn.disabled=true;exportBtn.disabled=true;out.textContent="Reading records and recalculating both SHA-256 hashes...";
  try{
-  const [a,b]=await Promise.all([readEvidenceJSON(ja),readEvidenceJSON(jb)]);
-  const [hashA,hashB]=await Promise.all([calculateSHA256(ia),calculateSHA256(ib)]);
-  const hashMatchA=hashA===a.integrity.hash.toLowerCase(),hashMatchB=hashB===b.integrity.hash.toLowerCase();
-  const metaA=flattenMetadata(a),metaB=flattenMetadata(b),names=[...new Set([...Object.keys(metaA),...Object.keys(metaB)])].sort(),metadataDiff=[];
-  const counts={same:0,changed:0,onlyInA:0,onlyInB:0,empty:0};
-  names.forEach(name=>{
-   const hasA=Object.prototype.hasOwnProperty.call(metaA,name),hasB=Object.prototype.hasOwnProperty.call(metaB,name);
-   const status=classifyMetadataField(metaA[name],metaB[name],hasA,hasB);
-   if(status==="SAME")counts.same++;
-   else if(status==="CHANGED")counts.changed++;
-   else if(status==="ONLY IN A")counts.onlyInA++;
-   else if(status==="ONLY IN B")counts.onlyInB++;
-   else if(status==="EMPTY")counts.empty++;
-   if(status!=="SAME")metadataDiff.push({field:name,status,valueA:hasA?metaA[name]:null,valueB:hasB?metaB[name]:null,presentInA:hasA,presentInB:hasB});
-  });
-  const props=["fileName","fileType","fileSizeBytes"],fileDiff=props.map(k=>({field:k,valueA:a.originalFile?.[k]??null,valueB:b.originalFile?.[k]??null,status:compareField(a.originalFile?.[k],b.originalFile?.[k])})).filter(x=>x.status!=="SAME");
-  const imageProps=["widthPixels","heightPixels","totalPixels"],imageDiff=imageProps.map(k=>({field:k,valueA:a.imageProperties?.[k]??null,valueB:b.imageProperties?.[k]??null,status:compareField(a.imageProperties?.[k],b.imageProperties?.[k])})).filter(x=>x.status!=="SAME");
-  const record={system:"VIST-AI ImageGuard",reportType:"Evidence Comparison & Change Detection Report",comparisonDateTimeUTC:new Date().toISOString(),
-   evidenceA:{evidenceID:a.evidenceID||null,analysisDateTimeUTC:a.analysisDateTimeUTC||null,recordedFileName:a.originalFile.fileName||null,selectedImageName:ia.name,recordedSHA256:a.integrity.hash,calculatedSHA256:hashA,hashResult:hashMatchA?"MATCH":"MISMATCH"},
-   evidenceB:{evidenceID:b.evidenceID||null,analysisDateTimeUTC:b.analysisDateTimeUTC||null,recordedFileName:b.originalFile.fileName||null,selectedImageName:ib.name,recordedSHA256:b.integrity.hash,calculatedSHA256:hashB,hashResult:hashMatchB?"MATCH":"MISMATCH"},
-   recordComparison:{sameEvidenceID:a.evidenceID===b.evidenceID,analysisDates:{A:a.analysisDateTimeUTC||null,B:b.analysisDateTimeUTC||null},fileDifferences:fileDiff,imagePropertyDifferences:imageDiff},
-   metadataComparison:{summary:counts,differences:metadataDiff},
-   limitations:["This report describes differences between the supplied JSON records and selected image files.","A hash match indicates byte-level equality with the hash in the supplied JSON record only.","A hash mismatch does not by itself prove manipulation or falsity.","The supplied JSON records are not authenticated by this comparison.","No AI-generated image detection or manipulation classification is performed.","This report does not establish provenance or legal chain of custody."]};
+  const [a,b]=await Promise.all([readEvidenceJSON(ja),readEvidenceJSON(jb)]),[hashA,hashB]=await Promise.all([calculateSHA256(ia),calculateSHA256(ib)]);
+  const hashMatchA=hashA===a.integrity.hash.toLowerCase(),hashMatchB=hashB===b.integrity.hash.toLowerCase(),metaA=flattenMetadata(a),metaB=flattenMetadata(b),names=[...new Set([...Object.keys(metaA),...Object.keys(metaB)])].sort(),metadataDiff=[],counts={same:0,changed:0,onlyInA:0,onlyInB:0,empty:0};
+  names.forEach(name=>{const hasA=Object.prototype.hasOwnProperty.call(metaA,name),hasB=Object.prototype.hasOwnProperty.call(metaB,name),status=classifyMetadataField(metaA[name],metaB[name],hasA,hasB);if(status==="SAME")counts.same++;else if(status==="CHANGED")counts.changed++;else if(status==="ONLY IN A")counts.onlyInA++;else if(status==="ONLY IN B")counts.onlyInB++;else if(status==="EMPTY")counts.empty++;if(status!=="SAME")metadataDiff.push({field:name,status,valueA:hasA?metaA[name]:null,valueB:hasB?metaB[name]:null,presentInA:hasA,presentInB:hasB});});
+  const fileDiff=["fileName","fileType","fileSizeBytes"].map(k=>({field:k,valueA:a.originalFile?.[k]??null,valueB:b.originalFile?.[k]??null,status:compareField(a.originalFile?.[k],b.originalFile?.[k])})).filter(x=>x.status!=="SAME");
+  const imageDiff=["widthPixels","heightPixels","totalPixels"].map(k=>({field:k,valueA:a.imageProperties?.[k]??null,valueB:b.imageProperties?.[k]??null,status:compareField(a.imageProperties?.[k],b.imageProperties?.[k])})).filter(x=>x.status!=="SAME");
+  const record={system:"VIST-AI ImageGuard",reportType:"Evidence Comparison & Change Detection Report",comparisonDateTimeUTC:new Date().toISOString(),evidenceA:{evidenceID:a.evidenceID||null,analysisDateTimeUTC:a.analysisDateTimeUTC||null,recordedFileName:a.originalFile.fileName||null,selectedImageName:ia.name,recordedSHA256:a.integrity.hash,calculatedSHA256:hashA,hashResult:hashMatchA?"MATCH":"MISMATCH"},evidenceB:{evidenceID:b.evidenceID||null,analysisDateTimeUTC:b.analysisDateTimeUTC||null,recordedFileName:b.originalFile.fileName||null,selectedImageName:ib.name,recordedSHA256:b.integrity.hash,calculatedSHA256:hashB,hashResult:hashMatchB?"MATCH":"MISMATCH"},recordComparison:{sameEvidenceID:a.evidenceID===b.evidenceID,analysisDates:{A:a.analysisDateTimeUTC||null,B:b.analysisDateTimeUTC||null},fileDifferences:fileDiff,imagePropertyDifferences:imageDiff},metadataComparison:{summary:counts,differences:metadataDiff},limitations:["A hash match indicates byte-level equality with the supplied JSON record only.","Differences do not prove manipulation, AI generation, authenticity or falsity.","The supplied JSON records are not authenticated by this comparison.","This report does not establish provenance or legal chain of custody."]};
   currentComparison=record;exportBtn.disabled=false;
   const hashBox=(label,item)=>`<div class="result-item"><strong>${label} — ${item.hashResult}</strong><br>Evidence ID: <code>${escapeHTML(item.evidenceID||"Not available")}</code><br>Recorded file: ${escapeHTML(item.recordedFileName||"Not available")}<br>Selected file: ${escapeHTML(item.selectedImageName)}<br>Recorded SHA-256: <code>${escapeHTML(item.recordedSHA256)}</code><br>Calculated SHA-256: <code>${item.calculatedSHA256}</code></div>`;
-  let h=`<h3>1. Live SHA-256 Verification</h3>${hashBox("Evidence A",record.evidenceA)}${hashBox("Evidence B",record.evidenceB)}<h3>2. Evidence Record Comparison</h3><div class="result-item">Evidence IDs: ${a.evidenceID===b.evidenceID?"Same":"Different"}<br>Analysis dates: ${escapeHTML(a.analysisDateTimeUTC||"Not available")} / ${escapeHTML(b.analysisDateTimeUTC||"Not available")}</div>`;
-  h+='<h3>3. File Information Differences</h3>'+renderDiffList(fileDiff);
-  h+='<h3>4. Image Property Differences</h3>'+renderDiffList(imageDiff);
-  h+=`<h3>5. Metadata Comparison</h3><div class="result-item"><strong>SAME:</strong> ${counts.same}<br><strong>CHANGED:</strong> ${counts.changed}<br><strong>ONLY IN A:</strong> ${counts.onlyInA}<br><strong>ONLY IN B:</strong> ${counts.onlyInB}<br><strong>EMPTY:</strong> ${counts.empty}</div>`;
-  h+='<div class="result-item preview-note">ONLY IN A/B means the field is absent from the other record. EMPTY means the field exists in both records but both values are blank. A blank value on one side and a non-blank value on the other is classified as CHANGED.</div>';
-  if(metadataDiff.length){h+='<div class="result-item"><strong>Metadata differences:</strong>';metadataDiff.forEach(d=>{h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${escapeHTML(d.status)}</strong><br>A: ${escapeHTML(displayMetadataValue(d.valueA,d.presentInA))}<br>B: ${escapeHTML(displayMetadataValue(d.valueB,d.presentInB))}</div>`;});h+='</div>';}else h+='<div class="result-item status-valid">No metadata field differences found in the supported fields.</div>';
-  h+='<h3>6. Interpretation &amp; Limitations</h3><div class="result-item">Differences are observations only. They do not independently prove that either image was altered, generated by AI, authentic or inauthentic.</div>';
-  out.innerHTML=h;
+  const diffList=items=>items.length?'<div class="result-item">'+items.map(x=>`<div class="result-item"><strong>${escapeHTML(x.field)} — ${x.status}</strong><br>A: ${escapeHTML(x.valueA??"Not available")}<br>B: ${escapeHTML(x.valueB??"Not available")}</div>`).join("")+'</div>':'<div class="result-item status-valid">No differences found in these fields.</div>';
+  let h=`<h3>1. Live SHA-256 Verification</h3>${hashBox("Evidence A",record.evidenceA)}${hashBox("Evidence B",record.evidenceB)}<h3>2. Evidence Record Comparison</h3><div class="result-item">Evidence IDs: ${a.evidenceID===b.evidenceID?"Same":"Different"}<br>Analysis dates: ${escapeHTML(a.analysisDateTimeUTC||"Not available")} / ${escapeHTML(b.analysisDateTimeUTC||"Not available")}</div><h3>3. File Information Differences</h3>${diffList(fileDiff)}<h3>4. Image Property Differences</h3>${diffList(imageDiff)}<h3>5. Metadata Comparison</h3><div class="result-item"><strong>SAME:</strong> ${counts.same}<br><strong>CHANGED:</strong> ${counts.changed}<br><strong>ONLY IN A:</strong> ${counts.onlyInA}<br><strong>ONLY IN B:</strong> ${counts.onlyInB}<br><strong>EMPTY:</strong> ${counts.empty}</div><div class="result-item preview-note">ONLY IN A/B means the field is absent from the other record. EMPTY means the field exists in both records but both values are blank.</div>`;
+  if(metadataDiff.length){h+='<div class="result-item"><strong>Metadata differences:</strong>';metadataDiff.forEach(d=>h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${escapeHTML(d.status)}</strong><br>A: ${escapeHTML(displayMetadataValue(d.valueA,d.presentInA))}<br>B: ${escapeHTML(displayMetadataValue(d.valueB,d.presentInB))}</div>`);h+='</div>';}
+  h+='<h3>6. Interpretation &amp; Limitations</h3><div class="result-item">Differences are observations only. They do not independently prove that either image was altered, generated by AI, authentic or inauthentic.</div>';out.innerHTML=h;
  }catch(e){currentComparison=null;out.innerHTML=`<div class="result-item status-error"><strong>Comparison Error:</strong><br>${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
-function renderDiffList(items){if(!items.length)return'<div class="result-item status-valid">No differences found in these fields.</div>';return'<div class="result-item">'+items.map(x=>`<div class="result-item"><strong>${escapeHTML(x.field)} — ${x.status}</strong><br>A: ${escapeHTML(x.valueA??"Not available")}<br>B: ${escapeHTML(x.valueB??"Not available")}</div>`).join("")+'</div>';}
 function exportComparison(){if(!currentComparison){alert("Run the comparison first.");return;}downloadJSON(currentComparison,"VIST-AI-ImageGuard-Comparison-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");}
+
+/* MODULE 8: indicator-based research, not an AI classifier */
+function readAscii(bytes,start,end){let s="";for(let i=start;i<Math.min(end,bytes.length);i++){const c=bytes[i];s+=(c>=32&&c<=126)?String.fromCharCode(c):" ";}return s;}
+function detectFileSignature(bytes){
+ if(bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47&&bytes[4]===0x0d&&bytes[5]===0x0a&&bytes[6]===0x1a&&bytes[7]===0x0a)return"PNG";
+ if(bytes.length>=3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return"JPEG";
+ if(bytes.length>=12&&readAscii(bytes,0,4)==="RIFF"&&readAscii(bytes,8,12)==="WEBP")return"WEBP";
+ return"UNKNOWN / UNRECOGNIZED";
+}
+function classifyIndicator(value){return value?"POTENTIAL INDICATOR":"NOT OBSERVED";}
+async function runImageResearch(){
+ const file=document.getElementById("researchImageInput").files[0],out=document.getElementById("researchResult"),btn=document.getElementById("researchButton"),exportBtn=document.getElementById("researchExportButton");
+ if(!file){out.innerHTML='<div class="result-item status-error">Please select an image first.</div>';return;}
+ if(!allowedTypes.includes(file.type)||file.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Choose a JPEG, PNG or WebP image up to 20 MB.</div>';return;}
+ btn.disabled=true;exportBtn.disabled=true;out.textContent="Researching technical indicators...";
+ try{
+  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),sig=detectFileSignature(bytes),extension=(file.name.split(".").pop()||"").toLowerCase(),mime=file.type||"unknown";
+  const metadata=inspectAdvancedMetadata(buffer),fields=metadata.supportedFields||{},fieldText=Object.entries(fields).map(([k,v])=>k+" "+v).join(" ").toLowerCase();
+  const aiTerms=["midjourney","stable diffusion","stability ai","dall-e","dalle","firefly","adobe firefly","comfyui","automatic1111","novelai","leonardo.ai","ideogram","flux"];
+  const foundTerms=aiTerms.filter(t=>fieldText.includes(t));
+  const creatorFields=["CreatorTool","Software","ProcessingSoftware","HostComputer"].filter(k=>fields[k]!==undefined).map(k=>({field:k,value:fields[k]}));
+  const c2paMarker=bytes.length>0&&(/c2pa|content.credentials|jumbf|manifest store/i.test(readAscii(bytes,0,Math.min(bytes.length,Math.min(2*1024*1024,bytes.length))))||/c2pa|content.credentials|jumbf|manifest store/i.test(fieldText));
+  const mimeExpected={PNG:"image/png",JPEG:"image/jpeg",WEBP:"image/webp"}[sig]||null;
+  let dimensions={width:null,height:null},pixelStats=null;
+  const objectURL=URL.createObjectURL(file);
+  try{const img=new Image();img.src=objectURL;await img.decode();dimensions={width:img.naturalWidth,height:img.naturalHeight};
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.drawImage(img,0,0,canvas.width,canvas.height);const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;let transparent=0,sum=0,sumSq=0,n=0;
+   for(let i=0;i<d.length;i+=4){if(d[i+3]<255)transparent++;const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];sum+=lum;sumSq+=lum*lum;n++;}
+   const mean=sum/n,variance=Math.max(0,sumSq/n-mean*mean);pixelStats={sampleWidth:canvas.width,sampleHeight:canvas.height,sampledPixels:n,transparentPixelPercent:Number((transparent/n*100).toFixed(2)),meanLuminance:Number(mean.toFixed(2)),luminanceStdDev:Number(Math.sqrt(variance).toFixed(2)),sampling:"Downscaled browser canvas sample; descriptive statistics only"};
+  }finally{URL.revokeObjectURL(objectURL);}
+  const hash=await calculateSHA256(file);
+  const indicators=[
+   {name:"AI software / generator terms in readable metadata",status:foundTerms.length?"POTENTIAL INDICATOR":"NOT OBSERVED",details:foundTerms.length?foundTerms.join(", "):"No configured AI-tool terms were found in metadata fields read by this browser library."},
+   {name:"Creator / software metadata present",status:creatorFields.length?"METADATA PRESENT":"NOT OBSERVED",details:creatorFields.length?creatorFields.map(x=>x.field+": "+x.value).join("; "):"No listed creator/software fields were returned."},
+   {name:"File signature and declared MIME type",status:mimeExpected?(mimeExpected===mime?"CONSISTENT":"MISMATCH"): "INCONCLUSIVE",details:"Signature: "+sig+"; browser MIME: "+mime+"; filename extension: "+(extension||"not available")},
+   {name:"C2PA / Content Credentials marker scan",status:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",details:c2paMarker?"A searchable marker-like string was found in scanned bytes or metadata. This is not manifest parsing or signature verification.":"No configured marker string was found in the scanned byte range or metadata."},
+   {name:"Image pixel characteristics",status:"DESCRIPTIVE ONLY",details:"Dimensions: "+dimensions.width+" × "+dimensions.height+"; pixel statistics are not an AI-generation test."}
+  ];
+  const cautions=["This module is not an AI-image detector and does not classify an image as AI-generated or human-created.","Absence of AI-tool metadata or C2PA markers does not prove that an image is human-created or lacks credentials.","A metadata software name may describe editing, export or processing; it does not establish how the image originated.","A C2PA-like marker is not a parsed credential manifest and no cryptographic signature or trust chain is verified.","Pixel statistics and dimensions are descriptive only and are not validated AI indicators.","File signature/MIME agreement confirms only a limited format consistency check, not authenticity or provenance."];
+  currentResearch={system:"VIST-AI ImageGuard",reportType:"Module 8 — AI-Generated Image Research Indicator Report",researchDateTimeUTC:new Date().toISOString(),file:{fileName:file.name,mimeType:mime,extension,byteSize:file.size,sha256:hash},fileStructure:{detectedSignature:sig,signatureMimeExpected:mimeExpected,mimeSignatureConsistent:mimeExpected?mimeExpected===mime:null},metadata:{status:metadata.status,supportedFields:fields,aiToolTermsFound:foundTerms,creatorSoftwareFields:creatorFields},contentCredentials:{markerScan:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",cryptographicSignatureVerification:"NOT PERFORMED",manifestParsing:"NOT PERFORMED"},imageCharacteristics:{dimensions,pixelStatistics:pixelStats},indicators,cautions,overallAssessment:"INCONCLUSIVE — preliminary technical indicators only; no AI-generation classification performed."};
+  exportBtn.disabled=false;
+  let h=`<div class="result-item"><h3>Overall Assessment: INCONCLUSIVE</h3>This research does not determine whether the image is AI-generated or human-created.</div><div class="result-item"><strong>File:</strong> ${escapeHTML(file.name)}<br><strong>SHA-256:</strong><br><code>${hash}</code><br><strong>Detected signature:</strong> ${escapeHTML(sig)}<br><strong>Declared MIME:</strong> ${escapeHTML(mime)}<br><strong>Dimensions:</strong> ${dimensions.width} × ${dimensions.height}</div><h3>8.1 — Metadata Indicators</h3><div class="result-item"><strong>AI-tool terms:</strong> ${foundTerms.length?escapeHTML(foundTerms.join(", ")):"Not observed"}<br><strong>Creator/software fields:</strong> ${creatorFields.length?creatorFields.map(x=>escapeHTML(x.field+": "+x.value)).join("<br>"):"Not observed"}</div><h3>8.2 — File Structure Research</h3><div class="result-item"><strong>Signature:</strong> ${escapeHTML(sig)}<br><strong>Expected MIME:</strong> ${escapeHTML(mimeExpected||"Unknown")}<br><strong>MIME/signature:</strong> ${mimeExpected?(mimeExpected===mime?"Consistent":"Mismatch"):"Inconclusive"}</div><h3>8.3 — Content Credentials Research</h3><div class="result-item"><strong>Marker scan:</strong> ${c2paMarker?"Possible marker found":"No marker observed"}<br><strong>Manifest parsing:</strong> Not performed<br><strong>Cryptographic signature verification:</strong> Not performed</div><h3>8.4 — Technical Image Characteristics</h3><div class="result-item">Sampled pixels: ${pixelStats.sampledPixels}<br>Transparent pixels: ${pixelStats.transparentPixelPercent}%<br>Mean luminance: ${pixelStats.meanLuminance}<br>Luminance standard deviation: ${pixelStats.luminanceStdDev}<br><span class="preview-note">These are descriptive pixel statistics, not AI-generation indicators.</span></div><h3>8.5 — Indicator Assessment</h3>`;
+  indicators.forEach(x=>h+=`<div class="result-item"><strong>${escapeHTML(x.name)}</strong><br><strong>${escapeHTML(x.status)}</strong><br>${escapeHTML(x.details)}</div>`);
+  h+='<h3>8.6 — Research Limitations</h3><div class="result-item">'+cautions.map(x=>"<p>"+escapeHTML(x)+"</p>").join("")+'</div>';out.innerHTML=h;
+ }catch(e){currentResearch=null;out.innerHTML=`<div class="result-item status-error">Research failed: ${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
+}
+function exportResearch(){if(!currentResearch){alert("Run Module 8 research first.");return;}downloadJSON(currentResearch,"VIST-AI-ImageGuard-Module8-Research-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");}
 window.addEventListener("beforeunload",()=>{if(currentPreviewURL)URL.revokeObjectURL(currentPreviewURL);});
 </script>
 </body>
