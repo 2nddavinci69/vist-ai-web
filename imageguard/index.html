@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VIST-AI ImageGuard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #fff;
+}
+
+header {
+    text-align: center;
+    padding: 28px 15px;
+    background: #17243a;
+    border-bottom: 2px solid #ff7900;
+}
+
+header h1 { color: #ff7900; }
+
+header p { color: #cbd5e1; }
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.panel {
+    background: #1c2b42;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+h2 { color: #ff7900; }
+
+input[type="file"] {
+    width: 100%;
+    padding: 15px;
+    background: white;
+    color: #111827;
+    border-radius: 8px;
+}
+
+button {
+    margin-top: 18px;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 7px;
+    background: #ff7900;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#result {
+    margin-top: 22px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.result-item {
+    padding: 12px;
+    background: #263951;
+    border-radius: 7px;
+    margin: 8px 0;
+}
+
+code {
+    color: #7dd3fc;
+    word-break: break-all;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>VIST-AI ImageGuard</h1>
+    <p>AI Image Authenticity & Digital Forensic Evaluation</p>
+    <p>Detect • Analyze • Verify • Evaluate • Report</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+
+    <h2>Image Forensic Intake</h2>
+
+    <p>Select an image for preliminary technical inspection.</p>
+
+    <input
+        type="file"
+        id="imageInput"
+        accept="image/jpeg,image/png,image/webp"
+    >
+
+    <button id="analyzeButton" onclick="analyzeImage()">
+        Analyze Image
+    </button>
+
+    <div id="result" aria-live="polite">
+        Waiting for image...
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>ImageGuard Research Modules</h2>
+
+    <ul>
+        <li>Image Integrity</li>
+        <li>Metadata Inspection</li>
+        <li>AI-Generated Image Research</li>
+        <li>Image Manipulation Analysis</li>
+        <li>Forensic Evaluation</li>
+        <li>Evidence Reporting</li>
+    </ul>
+
+    <p>
+        AI detection and forensic classification
+        are not yet implemented in this prototype.
+    </p>
+
+</section>
+
+</main>
+
+<footer>
+    VIST-AI Global Forensic AI Tester<br>
+    ImageGuard Research Module<br>
+    © 2026 VIST-AI
+</footer>
+
+<script>
+
+async function analyzeImage() {
+
+    const input = document.getElementById("imageInput");
+    const result = document.getElementById("result");
+    const button = document.getElementById("analyzeButton");
+
+    const file = input.files[0];
+
+    if (!file) {
+        result.textContent = "Please select an image first.";
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        result.textContent = "Unsupported image format.";
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        result.textContent = "Image exceeds the 20 MB limit.";
+        return;
+    }
+
+    button.disabled = true;
+    result.textContent = "Analyzing image...";
+
+    try {
+
+        // STEP 1: Read original file
+
+        const buffer = await file.arrayBuffer();
+
+        // STEP 2: Calculate SHA-256
+
+        const hashBuffer = await crypto.subtle.digest(
+            "SHA-256",
+            buffer
+        );
+
+        const hashArray = Array.from(
+            new Uint8Array(hashBuffer)
+        );
+
+        const hash = hashArray
+            .map(byte => byte.toString(16).padStart(2, "0"))
+            .join("");
+
+        // STEP 3: Read image dimensions
+
+        const imageURL = URL.createObjectURL(file);
+
+        let imageWidth;
+        let imageHeight;
+
+        try {
+
+            const image = new Image();
+
+            image.src = imageURL;
+
+            await image.decode();
+
+            imageWidth = image.naturalWidth;
+            imageHeight = image.naturalHeight;
+
+        } finally {
+
+            URL.revokeObjectURL(imageURL);
+
+        }
+
+        const totalPixels = imageWidth * imageHeight;
+
+        // STEP 4: Read EXIF metadata
+
+        let metadataHTML = "";
+
+        try {
+
+            if (typeof ExifReader === "undefined") {
+                throw new Error("EXIF library is unavailable.");
+            }
+
+            const tags = ExifReader.load(buffer);
+
+            const fields = [
+                ["Camera Make", tags.Make],
+                ["Camera Model", tags.Model],
+                ["Date Taken", tags.DateTimeOriginal],
+                ["Date Modified", tags.DateTime],
+                ["Software", tags.Software],
+                ["Orientation", tags.Orientation],
+                ["Lens Model", tags.LensModel]
+            ];
+
+            const availableFields = fields.filter(
+                ([label, tag]) => tag && tag.description !== undefined
+            );
+
+            if (availableFields.length > 0) {
+
+                metadataHTML = availableFields.map(
+                    ([label, tag]) => `
+                        <div class="result-item">
+                            <strong>${label}:</strong><br>
+                            ${escapeHTML(String(tag.description))}
+                        </div>
+                    `
+                ).join("");
+
+            } else {
+
+                metadataHTML = `
+                    <div class="result-item">
+                        No supported EXIF fields found.
+                    </div>
+                `;
+
+            }
+
+        } catch (metadataError) {
+
+            metadataHTML = `
+                <div class="result-item">
+                    Metadata inspection unavailable:
+                    ${escapeHTML(metadataError.message)}
+                </div>
+            `;
+
+        }
+
+        // STEP 5: Display report
+
+        result.innerHTML = `
+
+            <h3>Preliminary File Inspection</h3>
+
+            <div class="result-item">
+                <strong>File Name:</strong><br>
+                ${escapeHTML(file.name)}
+            </div>
+
+            <div class="result-item">
+                <strong>File Type:</strong><br>
+                ${escapeHTML(file.type)}
+            </div>
+
+            <div class="result-item">
+                <strong>File Size:</strong><br>
+                ${file.size.toLocaleString()} bytes
+            </div>
+
+            <div class="result-item">
+                <strong>Image Width:</strong><br>
+                ${imageWidth.toLocaleString()} pixels
+            </div>
+
+            <div class="result-item">
+                <strong>Image Height:</strong><br>
+                ${imageHeight.toLocaleString()} pixels
+            </div>
+
+            <div class="result-item">
+                <strong>Total Pixels:</strong><br>
+                ${totalPixels.toLocaleString()}
+            </div>
+
+            <div class="result-item">
+                <strong>SHA-256:</strong><br>
+                <code>${hash}</code>
+            </div>
+
+            <h3>EXIF Metadata Inspection</h3>
+
+            ${metadataHTML}
+
+            <div class="result-item">
+                <strong>Integrity Record:</strong><br>
+                SHA-256 hash generated successfully.
+            </div>
+
+            <div class="result-item">
+                <strong>AI Authenticity:</strong><br>
+                Not evaluated.
+            </div>
+
+            <div class="result-item">
+                <strong>Manipulation Status:</strong><br>
+                Not evaluated.
+            </div>
+
+            <p>
+                <strong>Research Status:</strong>
+                Preliminary technical inspection only.
+            </p>
+
+        `;
+
+    } catch (error) {
+
+        result.textContent =
+            "Analysis failed: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[character]);
+
+}
+
+</script>
+
+</body>
+</html>
