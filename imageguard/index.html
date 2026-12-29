@@ -7,6 +7,7 @@
 <title>VIST-AI ImageGuard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
 <style>
 * { box-sizing: border-box; }
@@ -67,6 +68,10 @@ button:disabled {
 
 .secondary-button {
     background: #2563a6;
+}
+
+.pdf-button {
+    background: #16804a;
 }
 
 #result {
@@ -179,6 +184,14 @@ footer {
             Export Evidence Record (JSON)
         </button>
 
+        <button
+            id="pdfButton"
+            onclick="exportPDF()"
+            class="pdf-button"
+        >
+            Download PDF Forensic Report
+        </button>
+
         <p class="preview-note">
             JSON export contains the analysis record.
             It does not contain the original image.
@@ -286,11 +299,7 @@ async function analyzeImage() {
 
     try {
 
-        // STEP 1: Read original file
-
         const buffer = await file.arrayBuffer();
-
-        // STEP 2: Calculate SHA-256
 
         const hashBuffer = await crypto.subtle.digest(
             "SHA-256",
@@ -300,8 +309,6 @@ async function analyzeImage() {
         const hash = Array.from(
             new Uint8Array(hashBuffer)
         ).map(byte => byte.toString(16).padStart(2, "0")).join("");
-
-        // STEP 3: Generate image preview
 
         if (currentPreviewURL) {
             URL.revokeObjectURL(currentPreviewURL);
@@ -313,8 +320,6 @@ async function analyzeImage() {
         previewImage.alt = "Original image: " + file.name;
         previewBox.style.display = "block";
 
-        // STEP 4: Read dimensions
-
         const image = new Image();
         image.src = currentPreviewURL;
 
@@ -323,8 +328,6 @@ async function analyzeImage() {
         const imageWidth = image.naturalWidth;
         const imageHeight = image.naturalHeight;
         const totalPixels = imageWidth * imageHeight;
-
-        // STEP 5: Inspect EXIF
 
         let metadataHTML = "";
         let metadataStatus = "No supported EXIF fields found";
@@ -393,8 +396,6 @@ async function analyzeImage() {
 
         }
 
-        // STEP 6: Create evidence record
-
         const analysisDate = new Date().toISOString();
 
         currentEvidence = {
@@ -439,8 +440,6 @@ async function analyzeImage() {
                 "This record does not independently establish chain of custody."
             ]
         };
-
-        // STEP 7: Display report
 
         result.innerHTML = `
 
@@ -507,8 +506,6 @@ async function analyzeImage() {
 
         `;
 
-        // STEP 8: Display evidence record
-
         document.getElementById("evidenceRecord").innerHTML = `
 
             <div class="result-item">
@@ -538,7 +535,7 @@ async function analyzeImage() {
 
             <div class="result-item">
                 <strong>Record Status:</strong><br>
-                Prepared for JSON export.
+                Prepared for JSON and PDF export.
             </div>
 
         `;
@@ -556,6 +553,7 @@ async function analyzeImage() {
 
     }
 }
+
 
 // STEP 9: Export JSON evidence record
 
@@ -587,6 +585,294 @@ function exportEvidence() {
     setTimeout(() => URL.revokeObjectURL(downloadURL), 1000);
 
 }
+
+
+// STEP 10: Generate PDF Forensic Report
+
+function exportPDF() {
+
+    if (!currentEvidence) {
+        alert("Please analyze an image first.");
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF library is unavailable. Please refresh the page and try again.");
+        return;
+    }
+
+    const button = document.getElementById("pdfButton");
+    button.disabled = true;
+
+    try {
+
+        const { jsPDF } = window.jspdf;
+
+        const doc = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        const margin = 17;
+        const contentWidth = pageWidth - (margin * 2);
+
+        let y = 20;
+
+        function addPageIfNeeded(requiredHeight) {
+
+            if (y + requiredHeight > pageHeight - 20) {
+                doc.addPage();
+                y = 20;
+            }
+
+        }
+
+        function addTitle(text) {
+
+            addPageIfNeeded(13);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(230, 105, 0);
+
+            doc.text(text, margin, y);
+
+            y += 9;
+
+        }
+
+        function addField(label, value) {
+
+            const safeValue = String(
+                value === undefined || value === null ? "Not available" : value
+            );
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.setTextColor(35, 50, 70);
+
+            const labelText = label + ":";
+
+            const valueLines = doc.splitTextToSize(
+                safeValue,
+                contentWidth - 4
+            );
+
+            const requiredHeight = 6 + (valueLines.length * 4.5) + 5;
+
+            addPageIfNeeded(requiredHeight);
+
+            doc.text(labelText, margin, y);
+            y += 5;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(45, 55, 65);
+
+            doc.text(valueLines, margin, y);
+
+            y += (valueLines.length * 4.5) + 5;
+
+        }
+
+        // REPORT HEADER
+
+        doc.setFillColor(16, 24, 39);
+        doc.rect(0, 0, pageWidth, 39, "F");
+
+        doc.setTextColor(255, 121, 0);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(20);
+
+        doc.text("VIST-AI ImageGuard", margin, 17);
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(11);
+
+        doc.text("PRELIMINARY IMAGE FORENSIC REPORT", margin, 26);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+
+        doc.text(
+            "Detect - Analyze - Verify - Evaluate - Report",
+            margin,
+            33
+        );
+
+        y = 49;
+
+        // REPORT INFORMATION
+
+        addTitle("1. REPORT IDENTIFICATION");
+
+        addField("System", currentEvidence.system);
+        addField("Record Type", currentEvidence.recordType);
+        addField("Evidence ID", currentEvidence.evidenceID);
+        addField("Analysis Date (UTC)", currentEvidence.analysisDateTimeUTC);
+        addField("PDF Generated (UTC)", new Date().toISOString());
+
+        // ORIGINAL FILE
+
+        addTitle("2. ORIGINAL FILE INFORMATION");
+
+        addField("File Name", currentEvidence.originalFile.fileName);
+        addField("File Type", currentEvidence.originalFile.fileType);
+
+        addField(
+            "File Size",
+            currentEvidence.originalFile.fileSizeBytes.toLocaleString() + " bytes"
+        );
+
+        // IMAGE PROPERTIES
+
+        addTitle("3. IMAGE PROPERTIES");
+
+        addField(
+            "Image Width",
+            currentEvidence.imageProperties.widthPixels + " pixels"
+        );
+
+        addField(
+            "Image Height",
+            currentEvidence.imageProperties.heightPixels + " pixels"
+        );
+
+        addField(
+            "Total Pixels",
+            currentEvidence.imageProperties.totalPixels.toLocaleString()
+        );
+
+        // IMAGE INTEGRITY
+
+        addTitle("4. IMAGE INTEGRITY");
+
+        addField("Hash Algorithm", currentEvidence.integrity.algorithm);
+        addField("SHA-256 Hash", currentEvidence.integrity.hash);
+        addField("Integrity Status", currentEvidence.integrity.status);
+
+        // METADATA
+
+        addTitle("5. EXIF METADATA INSPECTION");
+
+        addField(
+            "Metadata Status",
+            currentEvidence.metadataInspection.status
+        );
+
+        const metadata = currentEvidence.metadataInspection.supportedFields;
+        const metadataKeys = Object.keys(metadata);
+
+        if (metadataKeys.length > 0) {
+
+            metadataKeys.forEach(key => {
+                addField(key, metadata[key]);
+            });
+
+        } else {
+
+            addField("Supported EXIF Fields", "No supported EXIF fields found.");
+
+        }
+
+        // FORENSIC EVALUATION
+
+        addTitle("6. FORENSIC EVALUATION");
+
+        addField(
+            "AI Authenticity",
+            currentEvidence.forensicEvaluation.aiAuthenticity
+        );
+
+        addField(
+            "Manipulation Status",
+            currentEvidence.forensicEvaluation.manipulationStatus
+        );
+
+        addField(
+            "Research Status",
+            currentEvidence.forensicEvaluation.researchStatus
+        );
+
+        // LIMITATIONS
+
+        addTitle("7. RESEARCH LIMITATIONS");
+
+        currentEvidence.limitations.forEach((item, index) => {
+            addField("Limitation " + (index + 1), item);
+        });
+
+        // DISCLAIMER
+
+        addTitle("8. IMPORTANT DISCLAIMER");
+
+        addField(
+            "Scope",
+            "This document records preliminary technical inspection results only. It does not certify image authenticity, establish that an image is AI-generated or manipulated, or independently establish legal chain of custody."
+        );
+
+        addField(
+            "Original Image",
+            "This PDF report contains the analysis record and does not contain the original image file."
+        );
+
+        // FOOTER ON ALL PAGES
+
+        const pageCount = doc.internal.getNumberOfPages();
+
+        for (let page = 1; page <= pageCount; page++) {
+
+            doc.setPage(page);
+
+            doc.setDrawColor(210, 215, 220);
+            doc.line(
+                margin,
+                pageHeight - 14,
+                pageWidth - margin,
+                pageHeight - 14
+            );
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(110, 120, 130);
+
+            doc.text(
+                "VIST-AI ImageGuard | Preliminary Research Report",
+                margin,
+                pageHeight - 8
+            );
+
+            doc.text(
+                "Page " + page + " of " + pageCount,
+                pageWidth - margin,
+                pageHeight - 8,
+                { align: "right" }
+            );
+
+        }
+
+        // DOWNLOAD PDF
+
+        const filename = currentEvidence.evidenceID + ".pdf";
+
+        doc.save(filename);
+
+    } catch (error) {
+
+        alert("PDF generation failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
 
 window.addEventListener("beforeunload", function() {
 
