@@ -218,6 +218,16 @@ async function validateEvidenceRecord(){
 
 function flattenMetadata(e){const src=e?.metadataInspection?.supportedFields;return isObject(src)?src:{};}
 function compareField(a,b){if(a===undefined&&b!==undefined)return"NEW";if(a!==undefined&&b===undefined)return"MISSING";if(a!==b)return"CHANGED";return"SAME";}
+function isEmptyMetadataValue(v){return v===null||v===undefined||(typeof v==="string"&&v.trim()==="");}
+function classifyMetadataField(a,b,hasA,hasB){
+ if(hasA&&!hasB)return"ONLY IN A";
+ if(!hasA&&hasB)return"ONLY IN B";
+ if(!hasA&&!hasB)return"SAME";
+ if(isEmptyMetadataValue(a)&&isEmptyMetadataValue(b))return"EMPTY";
+ if(a!==b)return"CHANGED";
+ return"SAME";
+}
+function displayMetadataValue(v,present){if(!present)return"Not present";if(isEmptyMetadataValue(v))return"Empty";return String(v);}
 async function compareEvidence(){
  const ja=document.getElementById("compareJsonA").files[0],jb=document.getElementById("compareJsonB").files[0],ia=document.getElementById("compareImageA").files[0],ib=document.getElementById("compareImageB").files[0],out=document.getElementById("comparisonResult"),btn=document.getElementById("compareButton"),exportBtn=document.getElementById("comparisonExportButton");
  if(!ja||!jb||!ia||!ib){out.innerHTML='<div class="result-item status-error">Please select both JSON records and both corresponding original images.</div>';return;}
@@ -228,8 +238,17 @@ async function compareEvidence(){
   const [hashA,hashB]=await Promise.all([calculateSHA256(ia),calculateSHA256(ib)]);
   const hashMatchA=hashA===a.integrity.hash.toLowerCase(),hashMatchB=hashB===b.integrity.hash.toLowerCase();
   const metaA=flattenMetadata(a),metaB=flattenMetadata(b),names=[...new Set([...Object.keys(metaA),...Object.keys(metaB)])].sort(),metadataDiff=[];
-  const counts={same:0,changed:0,new:0,missing:0};
-  names.forEach(name=>{const status=compareField(metaA[name],metaB[name]);if(status==="SAME")counts.same++;else{counts[status.toLowerCase()]++;metadataDiff.push({field:name,status,valueA:metaA[name]??null,valueB:metaB[name]??null});}});
+  const counts={same:0,changed:0,onlyInA:0,onlyInB:0,empty:0};
+  names.forEach(name=>{
+   const hasA=Object.prototype.hasOwnProperty.call(metaA,name),hasB=Object.prototype.hasOwnProperty.call(metaB,name);
+   const status=classifyMetadataField(metaA[name],metaB[name],hasA,hasB);
+   if(status==="SAME")counts.same++;
+   else if(status==="CHANGED")counts.changed++;
+   else if(status==="ONLY IN A")counts.onlyInA++;
+   else if(status==="ONLY IN B")counts.onlyInB++;
+   else if(status==="EMPTY")counts.empty++;
+   if(status!=="SAME")metadataDiff.push({field:name,status,valueA:hasA?metaA[name]:null,valueB:hasB?metaB[name]:null,presentInA:hasA,presentInB:hasB});
+  });
   const props=["fileName","fileType","fileSizeBytes"],fileDiff=props.map(k=>({field:k,valueA:a.originalFile?.[k]??null,valueB:b.originalFile?.[k]??null,status:compareField(a.originalFile?.[k],b.originalFile?.[k])})).filter(x=>x.status!=="SAME");
   const imageProps=["widthPixels","heightPixels","totalPixels"],imageDiff=imageProps.map(k=>({field:k,valueA:a.imageProperties?.[k]??null,valueB:b.imageProperties?.[k]??null,status:compareField(a.imageProperties?.[k],b.imageProperties?.[k])})).filter(x=>x.status!=="SAME");
   const record={system:"VIST-AI ImageGuard",reportType:"Evidence Comparison & Change Detection Report",comparisonDateTimeUTC:new Date().toISOString(),
@@ -243,8 +262,9 @@ async function compareEvidence(){
   let h=`<h3>1. Live SHA-256 Verification</h3>${hashBox("Evidence A",record.evidenceA)}${hashBox("Evidence B",record.evidenceB)}<h3>2. Evidence Record Comparison</h3><div class="result-item">Evidence IDs: ${a.evidenceID===b.evidenceID?"Same":"Different"}<br>Analysis dates: ${escapeHTML(a.analysisDateTimeUTC||"Not available")} / ${escapeHTML(b.analysisDateTimeUTC||"Not available")}</div>`;
   h+='<h3>3. File Information Differences</h3>'+renderDiffList(fileDiff);
   h+='<h3>4. Image Property Differences</h3>'+renderDiffList(imageDiff);
-  h+=`<h3>5. Metadata Comparison</h3><div class="result-item">Same fields: ${counts.same}<br>Changed fields: ${counts.changed}<br>New fields in B: ${counts.new}<br>Missing fields in B: ${counts.missing}</div>`;
-  if(metadataDiff.length){h+='<div class="result-item"><strong>Metadata differences:</strong>';metadataDiff.forEach(d=>{h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${d.status}</strong><br>A: ${escapeHTML(d.valueA===null?"Not present":d.valueA)}<br>B: ${escapeHTML(d.valueB===null?"Not present":d.valueB)}</div>`;});h+='</div>';}else h+='<div class="result-item status-valid">No metadata field differences found in the supported fields.</div>';
+  h+=`<h3>5. Metadata Comparison</h3><div class="result-item"><strong>SAME:</strong> ${counts.same}<br><strong>CHANGED:</strong> ${counts.changed}<br><strong>ONLY IN A:</strong> ${counts.onlyInA}<br><strong>ONLY IN B:</strong> ${counts.onlyInB}<br><strong>EMPTY:</strong> ${counts.empty}</div>`;
+  h+='<div class="result-item preview-note">ONLY IN A/B means the field is absent from the other record. EMPTY means the field exists in both records but both values are blank. A blank value on one side and a non-blank value on the other is classified as CHANGED.</div>';
+  if(metadataDiff.length){h+='<div class="result-item"><strong>Metadata differences:</strong>';metadataDiff.forEach(d=>{h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${escapeHTML(d.status)}</strong><br>A: ${escapeHTML(displayMetadataValue(d.valueA,d.presentInA))}<br>B: ${escapeHTML(displayMetadataValue(d.valueB,d.presentInB))}</div>`;});h+='</div>';}else h+='<div class="result-item status-valid">No metadata field differences found in the supported fields.</div>';
   h+='<h3>6. Interpretation &amp; Limitations</h3><div class="result-item">Differences are observations only. They do not independently prove that either image was altered, generated by AI, authentic or inauthentic.</div>';
   out.innerHTML=h;
  }catch(e){currentComparison=null;out.innerHTML=`<div class="result-item status-error"><strong>Comparison Error:</strong><br>${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
