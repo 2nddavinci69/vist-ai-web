@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,106 +7,59 @@
 <script src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff}
 header{text-align:center;padding:28px 15px;background:#17243a;border-bottom:2px solid #ff7900}
-header h1,h2,h3{color:#ff7900}
-.container{max-width:900px;margin:35px auto;padding:20px}
+header h1,h2,h3{color:#ff7900}.container{max-width:900px;margin:35px auto;padding:20px}
 .panel{background:#1c2b42;padding:25px;border-radius:12px;margin-bottom:22px}
 input[type=file]{width:100%;padding:15px;background:white;color:#111827;border-radius:8px;margin:8px 0}
 button{margin-top:18px;padding:14px 20px;border:0;border-radius:7px;background:#ff7900;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.secondary-button{background:#2563a6}
-.pdf-button{background:#16804a}
-.verify-button{background:#7c3aed}
-.validate-button{background:#0d9488}
-.compare-button{background:#b45309}
-.research-button{background:#7c3aed}
+button:disabled{opacity:.6;cursor:wait}.secondary-button{background:#2563a6}.pdf-button{background:#16804a}
+.verify-button{background:#7c3aed}.validate-button{background:#0d9488}.compare-button{background:#b45309}.research-button{background:#7c3aed}.manipulation-button{background:#c2410c}#manipulationOverlayCanvas{display:block;max-width:100%;height:auto;margin:12px auto;background:#0b1220;border:1px solid #52647a;border-radius:8px} .overlay-wrap{background:#263951;padding:12px;border-radius:8px;margin-top:12px}
 #result,#verificationResult,#validationResult,#comparisonResult,#advancedMetadata,#researchResult,#manipulationResult{margin-top:22px;line-height:1.8;overflow-wrap:anywhere}
 .result-item{padding:12px;background:#263951;border-radius:7px;margin:8px 0;overflow-wrap:anywhere}
-code{color:#7dd3fc;word-break:break-all}
-.preview-box{display:none;margin-top:22px;padding:18px;background:#263951;border-radius:10px;text-align:center}
+code{color:#7dd3fc;word-break:break-all}.preview-box{display:none;margin-top:22px;padding:18px;background:#263951;border-radius:10px;text-align:center}
 #previewImage{max-width:100%;max-height:450px;object-fit:contain;border-radius:8px}
-.preview-note{color:#cbd5e1;font-size:13px;line-height:1.6}
-#evidenceSection{display:none;margin-top:22px}
-.status-match,.status-valid{color:#4ade80;font-weight:bold}
-.status-mismatch,.status-error{color:#f87171;font-weight:bold}
-.status-warning{color:#fbbf24;font-weight:bold}
-.metadata-group{margin-top:20px}
-.metadata-group h3{border-bottom:1px solid #52647a;padding-bottom:8px}
-.validation-list{padding-left:22px}
+.preview-note{color:#cbd5e1;font-size:13px;line-height:1.6}#evidenceSection{display:none;margin-top:22px}
+.status-match,.status-valid{color:#4ade80;font-weight:bold}.status-mismatch,.status-error{color:#f87171;font-weight:bold}
+.status-warning{color:#fbbf24;font-weight:bold}.metadata-group{margin-top:20px}
+.metadata-group h3{border-bottom:1px solid #52647a;padding-bottom:8px}.validation-list{padding-left:22px}
 .validation-list li{margin:7px 0;overflow-wrap:anywhere}
 footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
 </style>
 </head>
 <body>
-
-<header>
-<h1>VIST-AI ImageGuard</h1>
-<p>AI Image Authenticity &amp; Digital Forensic Evaluation</p>
-<p>Detect • Analyze • Verify • Evaluate • Report</p>
-</header>
-
+<header><h1>VIST-AI ImageGuard</h1><p>AI Image Authenticity &amp; Digital Forensic Evaluation</p><p>Detect • Analyze • Verify • Evaluate • Report</p></header>
 <main class="container">
-
 <section class="panel">
-<h2>Image Forensic Intake</h2>
-<p>Select an image for preliminary technical inspection.</p>
+<h2>Image Forensic Intake</h2><p>Select an image for preliminary technical inspection.</p>
 <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
 <button id="analyzeButton" onclick="analyzeImage()">Analyze Image</button>
-
-<div id="imagePreview" class="preview-box">
-<h3>Original Image Preview</h3>
-<img id="previewImage" alt="Original image preview">
-<p class="preview-note">Original selected image. Preview only. The source file is not modified.</p>
-</div>
-
+<div id="imagePreview" class="preview-box"><h3>Original Image Preview</h3><img id="previewImage" alt="Original image preview"><p class="preview-note">Original selected image. Preview only. The source file is not modified.</p></div>
 <div id="result" aria-live="polite">Waiting for image...</div>
-
-<div id="evidenceSection" class="panel">
-<h2>Evidence Preservation Record</h2>
-<div id="evidenceRecord"></div>
+<div id="evidenceSection" class="panel"><h2>Evidence Preservation Record</h2><div id="evidenceRecord"></div>
 <button onclick="exportEvidence()" class="secondary-button">Export Evidence Record (JSON)</button>
 <button id="pdfButton" onclick="exportPDF()" class="pdf-button">Download PDF Forensic Report</button>
-<p class="preview-note">JSON and PDF exports contain the analysis record, not the original image.</p>
-</div>
+<p class="preview-note">JSON and PDF exports contain the analysis record, not the original image.</p></div>
 </section>
 
 <section class="panel">
-<h2>Module 4 — Image Integrity Verification</h2>
-<p>Compare a selected image's current SHA-256 hash with the hash in a previously exported JSON Evidence Record.</p>
-<h3>Step 1 — Select JSON Evidence Record</h3>
-<input type="file" id="jsonInput" accept=".json,application/json">
-<h3>Step 2 — Select Original Image</h3>
-<input type="file" id="verifyImageInput" accept="image/jpeg,image/png,image/webp">
+<h2>Module 4 — Image Integrity Verification</h2><p>Compare a selected image's current SHA-256 hash with the hash in a previously exported JSON Evidence Record.</p>
+<h3>Step 1 — Select JSON Evidence Record</h3><input type="file" id="jsonInput" accept=".json,application/json">
+<h3>Step 2 — Select Original Image</h3><input type="file" id="verifyImageInput" accept="image/jpeg,image/png,image/webp">
 <button id="verifyButton" class="verify-button" onclick="verifyIntegrity()">Verify Image Integrity</button>
 <div id="verificationResult" aria-live="polite">Waiting for JSON record and image...</div>
 <p class="preview-note">HASH MATCH means byte-level equality against the hash in the supplied JSON record. It does not establish authenticity, provenance or legal chain of custody.</p>
 </section>
 
 <section class="panel">
-<h2>Module 5 — Advanced Metadata Inspection</h2>
-<p>Inspect available image metadata, including camera information, timestamps, GPS fields, software and photographic settings.</p>
-<div class="result-item">
-<strong>Metadata Categories:</strong>
-<ul>
-<li>Camera Make and Model</li>
-<li>Date and Time Information</li>
-<li>GPS Location Fields</li>
-<li>Software and Editing Information</li>
-<li>Image Orientation</li>
-<li>Lens Information</li>
-<li>Exposure and ISO Information</li>
-<li>Other Supported Metadata</li>
-</ul>
-</div>
+<h2>Module 5 — Advanced Metadata Inspection</h2><p>Inspect available image metadata, including camera information, timestamps, GPS fields, software and photographic settings.</p>
+<div class="result-item"><strong>Metadata Categories:</strong><ul><li>Camera Make and Model</li><li>Date and Time Information</li><li>GPS Location Fields</li><li>Software and Editing Information</li><li>Image Orientation</li><li>Lens Information</li><li>Exposure and ISO Information</li><li>Other Supported Metadata</li></ul></div>
 <div id="advancedMetadata" aria-live="polite">Run Image Forensic Intake to inspect metadata.</div>
 <p class="preview-note">Metadata availability depends on format, device, software and processing history. Missing metadata does not establish authenticity or falsity.</p>
 </section>
 
 <section class="panel">
-<h2>Module 6 — Evidence Record Validation &amp; Consistency Checks</h2>
-<p>Inspect a JSON Evidence Record's structure, required fields, hash format and internal consistency.</p>
+<h2>Module 6 — Evidence Record Validation &amp; Consistency Checks</h2><p>Inspect a JSON Evidence Record's structure, required fields, hash format and internal consistency.</p>
 <input type="file" id="validationJsonInput" accept=".json,application/json">
 <button id="validateButton" class="validate-button" onclick="validateEvidenceRecord()">Validate Evidence Record</button>
 <div id="validationResult" aria-live="polite">Waiting for JSON Evidence Record...</div>
@@ -115,16 +67,11 @@ footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
 </section>
 
 <section class="panel">
-<h2>Module 7 — Evidence Comparison &amp; Change Detection</h2>
-<p>Select two JSON Evidence Records and their corresponding original images. The module compares record fields and metadata, then recalculates both image hashes.</p>
-<h3>Evidence Record A — JSON</h3>
-<input type="file" id="compareJsonA" accept=".json,application/json">
-<h3>Original Image A</h3>
-<input type="file" id="compareImageA" accept="image/jpeg,image/png,image/webp">
-<h3>Evidence Record B — JSON</h3>
-<input type="file" id="compareJsonB" accept=".json,application/json">
-<h3>Original Image B</h3>
-<input type="file" id="compareImageB" accept="image/jpeg,image/png,image/webp">
+<h2>Module 7 — Evidence Comparison &amp; Change Detection</h2><p>Select two JSON Evidence Records and their corresponding original images. The module compares record fields and metadata, then recalculates both image hashes.</p>
+<h3>Evidence Record A — JSON</h3><input type="file" id="compareJsonA" accept=".json,application/json">
+<h3>Original Image A</h3><input type="file" id="compareImageA" accept="image/jpeg,image/png,image/webp">
+<h3>Evidence Record B — JSON</h3><input type="file" id="compareJsonB" accept=".json,application/json">
+<h3>Original Image B</h3><input type="file" id="compareImageB" accept="image/jpeg,image/png,image/webp">
 <button id="compareButton" class="compare-button" onclick="compareEvidence()">Compare Evidence Records</button>
 <button id="comparisonExportButton" class="secondary-button" onclick="exportComparison()" disabled>Export Comparison Report (JSON)</button>
 <div id="comparisonResult" aria-live="polite">Waiting for two JSON records and two original images...</div>
@@ -142,75 +89,38 @@ footer{text-align:center;padding:25px;color:#94a3b8;font-size:13px}
 <p class="preview-note"><strong>Important:</strong> Metadata clues, file structure, visual statistics and credential markers are indicators only. They cannot independently prove AI generation. C2PA signature verification is not performed by this prototype.</p>
 </section>
 
-<!-- MODULE 9 -->
+
 <section class="panel">
 <h2>Module 9 — Image Manipulation &amp; Visual Forensic Analysis</h2>
-<p>Conduct preliminary technical research for possible image manipulation indicators.</p>
+<p>Conduct preliminary technical research for possible image-manipulation indicators. Results are descriptive research observations only.</p>
 <h3>Select image for Module 9 research</h3>
 <input type="file" id="manipulationImageInput" accept="image/jpeg,image/png,image/webp">
-<button id="manipulationButton" class="research-button" onclick="runManipulationResearch()">Run Image Manipulation Research</button>
+<h3>Optional — Link Module 3 Evidence Record (JSON)</h3>
+<input type="file" id="manipulationEvidenceInput" accept=".json,application/json">
+<p class="preview-note">If supplied, the selected image's SHA-256 hash is recalculated and compared with the record. Evidence ID is linked only when the hashes match.</p>
+<button id="manipulationButton" class="manipulation-button" onclick="runManipulationResearch()">Run Image Manipulation Research</button>
 <button id="manipulationExportButton" class="secondary-button" onclick="exportManipulationResearch()" disabled>Export Module 9 Report (JSON)</button>
 <div id="manipulationResult" aria-live="polite">Waiting for an image...</div>
-<p class="preview-note"><strong>Important:</strong> These are preliminary research indicators. They do not establish that an image is authentic, manipulated or fraudulent. JPEG ELA is not applicable as a conventional ELA test to PNG or WebP source files. Copy-move indicators can produce false positives, especially in repetitive textures.</p>
+<div class="overlay-wrap"><h3>Candidate Region Overlay</h3><canvas id="manipulationOverlayCanvas" width="1" height="1"></canvas><p class="preview-note">Overlay is drawn on the downscaled analysis sample. Boxes mark candidate block pairs only; they are not confirmed manipulated regions.</p></div>
+<p class="preview-note"><strong>Important:</strong> No manipulation classification is performed. Repeated or similar blocks may occur naturally in textures, patterns, text, architecture and other image content. This prototype is not independently validated.</p>
 </section>
 
 <section class="panel">
 <h2>ImageGuard Research Modules</h2>
-<ul>
-<li>Image Forensic Intake</li>
-<li>Evidence Preservation &amp; SHA-256</li>
-<li>Evidence Record &amp; Export</li>
-<li>Image Integrity Verification</li>
-<li>Advanced Metadata Inspection</li>
-<li>Evidence Record Validation</li>
-<li>Evidence Comparison &amp; Change Detection</li>
-<li>AI-Generated Image Research</li>
-<li>Image Manipulation &amp; Visual Forensic Analysis</li>
-</ul>
-<p>Modules 8 and 9 perform preliminary indicator research. AI detection and forensic classification are not validated by this prototype.</p>
+<ul><li>Image Integrity</li><li>Advanced Metadata Inspection</li><li>AI-Generated Image Research</li><li>Image Manipulation Analysis</li><li>Forensic Evaluation</li><li>Evidence Reporting</li><li>Original Image Preview</li><li>Evidence Preservation</li><li>Evidence Hash Verification</li><li>Evidence Record Validation</li><li>Evidence Comparison &amp; Change Detection</li><li>AI-Generated Image Research Indicators</li><li>Image Manipulation &amp; Visual Forensic Research</li></ul>
+<p>AI detection and forensic classification are not implemented. Modules 8 and 9 perform preliminary technical indicator research only.</p>
 </section>
-
 </main>
-
-<footer>
-VIST-AI Global Forensic AI Tester<br>
-ImageGuard Research Module<br>
-© 2026 VIST-AI
-</footer>
+<footer>VIST-AI Global Forensic AI Tester<br>ImageGuard Research Module<br>© 2026 VIST-AI</footer>
 
 <script>
-let currentPreviewURL=null;
-let currentEvidence=null;
-let currentComparison=null;
-let currentResearch=null;
-let currentManipulationResearch=null;
-
+let currentPreviewURL=null,currentEvidence=null,currentComparison=null,currentResearch=null,currentManipulationResearch=null;
 const allowedTypes=["image/jpeg","image/png","image/webp"];
-
-function escapeHTML(v){
- return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function isObject(v){
- return v!==null&&typeof v==="object"&&!Array.isArray(v);
-}
-
-function createEvidenceID(){
- return "VIST-IG-"+(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join(""));
-}
-
-async function calculateSHA256(file){
- const b=await file.arrayBuffer();
- const h=await crypto.subtle.digest("SHA-256",b);
- return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,"0")).join("");
-}
-
-function getMetadataValue(tag){
- if(!tag)return null;
- if(tag.description!==undefined&&tag.description!==null)return String(tag.description);
- if(tag.value!==undefined&&tag.value!==null)return Array.isArray(tag.value)?tag.value.join(", "):String(tag.value);
- return null;
-}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function isObject(v){return v!==null&&typeof v==="object"&&!Array.isArray(v);}
+function createEvidenceID(){return "VIST-IG-"+(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join(""));}
+async function calculateSHA256(file){const b=await file.arrayBuffer(),h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+function getMetadataValue(tag){if(!tag)return null;if(tag.description!==undefined&&tag.description!==null)return String(tag.description);if(tag.value!==undefined&&tag.value!==null)return Array.isArray(tag.value)?tag.value.join(", "):String(tag.value);return null;}
 
 function inspectAdvancedMetadata(buffer){
  const categories={
@@ -219,256 +129,84 @@ function inspectAdvancedMetadata(buffer){
  "GPS Information":["GPSLatitude","GPSLatitudeRef","GPSLongitude","GPSLongitudeRef","GPSAltitude","GPSAltitudeRef","GPSDateStamp","GPSTimeStamp","GPSImgDirection","GPSProcessingMethod"],
  "Software and Editing":["Software","ProcessingSoftware","HostComputer","CreatorTool","ModifyDate","History"],
  "Image Properties":["Orientation","ImageWidth","ImageHeight","ExifImageWidth","ExifImageHeight","ColorSpace","PhotometricInterpretation","Compression","BitsPerSample"],
- "Exposure and Photography":["ExposureTime","FNumber","ISO","PhotographicSensitivity","ShutterSpeedValue","ApertureValue","ExposureProgram","ExposureMode","ExposureBiasValue","FocalLength","FocalLengthIn35mmFilm","Flash","WhiteBalance","MeteringMode"]
- };
+ "Exposure and Photography":["ExposureTime","FNumber","ISO","PhotographicSensitivity","ShutterSpeedValue","ApertureValue","ExposureProgram","ExposureMode","ExposureBiasValue","FocalLength","FocalLengthIn35mmFilm","Flash","WhiteBalance","MeteringMode"]};
  const out={status:"Inspection completed",supportedFields:{},groups:{},totalFields:0,unavailableCategories:[]};
  try{
   if(typeof ExifReader==="undefined")throw new Error("EXIF library is unavailable.");
-  const tags=ExifReader.load(buffer);
-  if(!tags||typeof tags!=="object")throw new Error("No readable metadata structure returned.");
+  const tags=ExifReader.load(buffer);if(!tags||typeof tags!=="object")throw new Error("No readable metadata structure returned.");
   const used=new Set();
-  Object.entries(categories).forEach(([cat,names])=>{
-   const group={};
-   names.forEach(n=>{
-    if(tags[n]){
-     const v=getMetadataValue(tags[n]);
-     if(v!==null){group[n]=v;out.supportedFields[n]=v;used.add(n);}
-    }
-   });
-   if(Object.keys(group).length)out.groups[cat]=group;
-   else out.unavailableCategories.push(cat);
-  });
-  const other={};
-  Object.entries(tags).forEach(([n,t])=>{
-   if(used.has(n)||!t||typeof t!=="object")return;
-   const v=getMetadataValue(t);
-   if(v!==null&&v!==""){other[n]=v;out.supportedFields[n]=v;}
-  });
-  if(Object.keys(other).length)out.groups["Other Supported Metadata"]=other;
-  else out.unavailableCategories.push("Other Supported Metadata");
-  out.totalFields=Object.keys(out.supportedFields).length;
-  out.status=out.totalFields?"Supported metadata fields found":"No supported metadata fields found";
- }catch(e){
-  out.status="Inspection unavailable";
-  out.error=e.message;
- }
- return out;
+  Object.entries(categories).forEach(([cat,names])=>{const group={};names.forEach(n=>{if(tags[n]){const v=getMetadataValue(tags[n]);if(v!==null){group[n]=v;out.supportedFields[n]=v;used.add(n);}}});if(Object.keys(group).length)out.groups[cat]=group;else out.unavailableCategories.push(cat);});
+  const other={};Object.entries(tags).forEach(([n,t])=>{if(used.has(n)||!t||typeof t!=="object")return;const v=getMetadataValue(t);if(v!==null&&v!==""){other[n]=v;out.supportedFields[n]=v;}});
+  if(Object.keys(other).length)out.groups["Other Supported Metadata"]=other;else out.unavailableCategories.push("Other Supported Metadata");
+  out.totalFields=Object.keys(out.supportedFields).length;out.status=out.totalFields?"Supported metadata fields found":"No supported metadata fields found";
+ }catch(e){out.status="Inspection unavailable";out.error=e.message;}return out;
 }
-
 function renderAdvancedMetadata(m){
  const el=document.getElementById("advancedMetadata");
- if(m.error){
-  el.innerHTML=`<div class="result-item status-error">Metadata inspection unavailable:<br>${escapeHTML(m.error)}</div>`;
-  return;
- }
- if(!m.totalFields){
-  el.innerHTML='<div class="result-item status-warning">No supported metadata fields found. This does not mean the image is fake or manipulated.</div>';
-  return;
- }
+ if(m.error){el.innerHTML=`<div class="result-item status-error">Metadata inspection unavailable:<br>${escapeHTML(m.error)}</div>`;return;}
+ if(!m.totalFields){el.innerHTML='<div class="result-item status-warning">No supported metadata fields found. This does not mean the image is fake or manipulated.</div>';return;}
  let h=`<div class="result-item"><strong>Metadata Status:</strong><br>${escapeHTML(m.status)}</div><div class="result-item"><strong>Total Supported Fields:</strong><br>${m.totalFields}</div>`;
- Object.entries(m.groups).forEach(([cat,fields])=>{
-  h+=`<div class="metadata-group"><h3>${escapeHTML(cat)}</h3>`;
-  Object.entries(fields).forEach(([n,v])=>h+=`<div class="result-item"><strong>${escapeHTML(n)}:</strong><br>${escapeHTML(v)}</div>`);
-  h+="</div>";
- });
+ Object.entries(m.groups).forEach(([cat,fields])=>{h+=`<div class="metadata-group"><h3>${escapeHTML(cat)}</h3>`;Object.entries(fields).forEach(([n,v])=>h+=`<div class="result-item"><strong>${escapeHTML(n)}:</strong><br>${escapeHTML(v)}</div>`);h+="</div>";});
  h+=`<div class="result-item"><strong>Unavailable Categories:</strong><br>${m.unavailableCategories.length?m.unavailableCategories.map(escapeHTML).join(", "):"None"}</div><p class="preview-note">Only metadata returned by the inspection library is displayed. Missing fields are not evidence of manipulation.</p>`;
  el.innerHTML=h;
 }
 
 async function analyzeImage(){
- const file=document.getElementById("imageInput").files[0];
- const out=document.getElementById("result");
- const btn=document.getElementById("analyzeButton");
- if(!file){out.textContent="Please select an image first.";return;}
- if(!allowedTypes.includes(file.type)){out.textContent="Unsupported image format.";return;}
- if(file.size>20*1024*1024){out.textContent="Image exceeds the 20 MB limit.";return;}
- btn.disabled=true;
- document.getElementById("evidenceSection").style.display="none";
- out.textContent="Analyzing image...";
- document.getElementById("advancedMetadata").textContent="Inspecting metadata...";
+ const file=document.getElementById("imageInput").files[0],out=document.getElementById("result"),btn=document.getElementById("analyzeButton");
+ if(!file){out.textContent="Please select an image first.";return;}if(!allowedTypes.includes(file.type)){out.textContent="Unsupported image format.";return;}if(file.size>20*1024*1024){out.textContent="Image exceeds the 20 MB limit.";return;}
+ btn.disabled=true;document.getElementById("evidenceSection").style.display="none";out.textContent="Analyzing image...";document.getElementById("advancedMetadata").textContent="Inspecting metadata...";
  try{
-  const buffer=await file.arrayBuffer();
-  const hash=await calculateSHA256(file);
-  if(currentPreviewURL)URL.revokeObjectURL(currentPreviewURL);
-  currentPreviewURL=URL.createObjectURL(file);
-  const preview=document.getElementById("previewImage");
-  preview.src=currentPreviewURL;
-  preview.alt="Original image: "+file.name;
-  document.getElementById("imagePreview").style.display="block";
-  const img=new Image();
-  img.src=currentPreviewURL;
-  await img.decode();
-  const metadata=inspectAdvancedMetadata(buffer);
-  renderAdvancedMetadata(metadata);
+  const buffer=await file.arrayBuffer(),hash=await calculateSHA256(file);
+  if(currentPreviewURL)URL.revokeObjectURL(currentPreviewURL);currentPreviewURL=URL.createObjectURL(file);
+  const preview=document.getElementById("previewImage");preview.src=currentPreviewURL;preview.alt="Original image: "+file.name;document.getElementById("imagePreview").style.display="block";
+  const img=new Image();img.src=currentPreviewURL;await img.decode();
+  const metadata=inspectAdvancedMetadata(buffer);renderAdvancedMetadata(metadata);
   const w=img.naturalWidth,h=img.naturalHeight,dt=new Date().toISOString();
   const gps=Object.keys(metadata.supportedFields).some(n=>n.toLowerCase().includes("gps"));
-  currentEvidence={
-   system:"VIST-AI ImageGuard",
-   recordType:"Preliminary Image Forensic Evidence Record",
-   evidenceID:createEvidenceID(),
-   analysisDateTimeUTC:dt,
+  currentEvidence={system:"VIST-AI ImageGuard",recordType:"Preliminary Image Forensic Evidence Record",evidenceID:createEvidenceID(),analysisDateTimeUTC:dt,
    originalFile:{fileName:file.name,fileType:file.type,fileSizeBytes:file.size},
    imageProperties:{widthPixels:w,heightPixels:h,totalPixels:w*h},
    integrity:{algorithm:"SHA-256",hash,status:"Hash generated successfully"},
-   metadataInspection:{
-    status:metadata.status,
-    supportedFields:metadata.supportedFields,
-    groups:metadata.groups,
-    totalFields:metadata.totalFields,
-    unavailableCategories:metadata.unavailableCategories,
-    gpsPrivacyNotice:gps?"GPS-related metadata fields were detected. Review location information carefully before sharing.":"No supported GPS fields were detected. This does not prove location information is absent from every possible data source."
-   },
+   metadataInspection:{status:metadata.status,supportedFields:metadata.supportedFields,groups:metadata.groups,totalFields:metadata.totalFields,unavailableCategories:metadata.unavailableCategories,gpsPrivacyNotice:gps?"GPS-related metadata fields were detected. Review location information carefully before sharing.":"No supported GPS fields were detected. This does not prove location information is absent from every possible data source."},
    forensicEvaluation:{aiAuthenticity:"Not evaluated",manipulationStatus:"Not evaluated",researchStatus:"Preliminary technical inspection only"},
-   limitations:[
-    "No AI image detection performed.",
-    "No image manipulation classification performed.",
-    "Metadata absence does not establish image authenticity or falsity.",
-    "Metadata values may be missing, altered or unreliable.",
-    "GPS information is displayed only when supported metadata is available.",
-    "This record does not independently establish chain of custody."
-   ]
-  };
-  out.innerHTML=`<h3>Preliminary File Inspection</h3>
-  <div class="result-item"><strong>File Name:</strong><br>${escapeHTML(file.name)}</div>
-  <div class="result-item"><strong>File Type:</strong><br>${escapeHTML(file.type)}</div>
-  <div class="result-item"><strong>File Size:</strong><br>${file.size.toLocaleString()} bytes</div>
-  <div class="result-item"><strong>Image Width:</strong><br>${w.toLocaleString()} pixels</div>
-  <div class="result-item"><strong>Image Height:</strong><br>${h.toLocaleString()} pixels</div>
-  <div class="result-item"><strong>Total Pixels:</strong><br>${(w*h).toLocaleString()}</div>
-  <div class="result-item"><strong>SHA-256:</strong><br><code>${hash}</code></div>
-  <div class="result-item"><strong>Metadata Status:</strong><br>${escapeHTML(metadata.status)}</div>
-  <div class="result-item"><strong>Supported Metadata Fields:</strong><br>${metadata.totalFields}</div>
-  <div class="result-item"><strong>AI Authenticity:</strong><br>Not evaluated.</div>
-  <div class="result-item"><strong>Manipulation Status:</strong><br>Not evaluated.</div>
-  <p><strong>Research Status:</strong> Preliminary technical inspection only.</p>`;
-  document.getElementById("evidenceRecord").innerHTML=`
-  <div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(currentEvidence.evidenceID)}</code></div>
-  <div class="result-item"><strong>Analysis Date (UTC):</strong><br>${dt}</div>
-  <div class="result-item"><strong>Evidence File:</strong><br>${escapeHTML(file.name)}</div>
-  <div class="result-item"><strong>Evidence Hash:</strong><br><code>${hash}</code></div>
-  <div class="result-item"><strong>Metadata Status:</strong><br>${escapeHTML(metadata.status)}</div>
-  <div class="result-item"><strong>Metadata Fields:</strong><br>${metadata.totalFields}</div>
-  <div class="result-item"><strong>Record Status:</strong><br>Prepared for JSON and PDF export.</div>`;
+   limitations:["No AI image detection performed.","No image manipulation classification performed.","Metadata absence does not establish image authenticity or falsity.","Metadata values may be missing, altered or unreliable.","GPS information is displayed only when supported metadata is available.","This record does not independently establish chain of custody."]};
+  out.innerHTML=`<h3>Preliminary File Inspection</h3><div class="result-item"><strong>File Name:</strong><br>${escapeHTML(file.name)}</div><div class="result-item"><strong>File Type:</strong><br>${escapeHTML(file.type)}</div><div class="result-item"><strong>File Size:</strong><br>${file.size.toLocaleString()} bytes</div><div class="result-item"><strong>Image Width:</strong><br>${w.toLocaleString()} pixels</div><div class="result-item"><strong>Image Height:</strong><br>${h.toLocaleString()} pixels</div><div class="result-item"><strong>Total Pixels:</strong><br>${(w*h).toLocaleString()}</div><div class="result-item"><strong>SHA-256:</strong><br><code>${hash}</code></div><div class="result-item"><strong>Metadata Status:</strong><br>${escapeHTML(metadata.status)}</div><div class="result-item"><strong>Supported Metadata Fields:</strong><br>${metadata.totalFields}</div><div class="result-item"><strong>AI Authenticity:</strong><br>Not evaluated.</div><div class="result-item"><strong>Manipulation Status:</strong><br>Not evaluated.</div><p><strong>Research Status:</strong> Preliminary technical inspection only.</p>`;
+  document.getElementById("evidenceRecord").innerHTML=`<div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(currentEvidence.evidenceID)}</code></div><div class="result-item"><strong>Analysis Date (UTC):</strong><br>${dt}</div><div class="result-item"><strong>Evidence File:</strong><br>${escapeHTML(file.name)}</div><div class="result-item"><strong>Evidence Hash:</strong><br><code>${hash}</code></div><div class="result-item"><strong>Metadata Status:</strong><br>${escapeHTML(metadata.status)}</div><div class="result-item"><strong>Metadata Fields:</strong><br>${metadata.totalFields}</div><div class="result-item"><strong>Record Status:</strong><br>Prepared for JSON and PDF export.</div>`;
   document.getElementById("evidenceSection").style.display="block";
- }catch(e){
-  out.textContent="Analysis failed: "+e.message;
-  document.getElementById("evidenceSection").style.display="none";
- }finally{btn.disabled=false;}
+ }catch(e){out.textContent="Analysis failed: "+e.message;document.getElementById("evidenceSection").style.display="none";}finally{btn.disabled=false;}
 }
-
-function downloadJSON(data,name){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=name;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function exportEvidence(){
- if(!currentEvidence){alert("Please analyze an image first.");return;}
- downloadJSON(currentEvidence,currentEvidence.evidenceID+".json");
-}
-
+function downloadJSON(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportEvidence(){if(!currentEvidence){alert("Please analyze an image first.");return;}downloadJSON(currentEvidence,currentEvidence.evidenceID+".json");}
 function exportPDF(){
- if(!currentEvidence){alert("Please analyze an image first.");return;}
- if(!window.jspdf?.jsPDF){alert("PDF library unavailable. Refresh the page.");return;}
+ if(!currentEvidence){alert("Please analyze an image first.");return;}if(!window.jspdf?.jsPDF){alert("PDF library unavailable. Refresh the page.");return;}
  const btn=document.getElementById("pdfButton");btn.disabled=true;
  try{
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:"mm",format:"a4"});
-  const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=17,cw=pw-2*m;
-  let y=20;
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=17,cw=pw-2*m;let y=20;
   function page(h){if(y+h>ph-22){doc.addPage();y=20;}}
-  function title(t){
-   page(16);doc.setFillColor(35,49,70);doc.roundedRect(m,y-5,cw,10,2,2,"F");
-   doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(255,145,35);
-   doc.text(String(t),m+3,y+1);y+=13;
-  }
-  function field(k,v){
-   const lines=doc.splitTextToSize(String(v??"Not available"),cw-4);
-   page(lines.length*4.5+12);doc.setFont("helvetica","bold");doc.setFontSize(9);
-   doc.setTextColor(35,50,70);doc.text(String(k)+":",m,y);y+=4.5;
-   doc.setFont("helvetica","normal");doc.setTextColor(55,65,80);
-   doc.text(lines,m+2,y);y+=lines.length*4.5+6;
-  }
-  doc.setFillColor(16,24,39);doc.rect(0,0,pw,39,"F");
-  doc.setTextColor(255,121,0);doc.setFont("helvetica","bold");doc.setFontSize(20);
-  doc.text("VIST-AI ImageGuard",m,17);
-  doc.setTextColor(255,255,255);doc.setFontSize(11);
-  doc.text("PRELIMINARY IMAGE FORENSIC REPORT",m,26);y=49;
-  title("1. REPORT IDENTIFICATION");
-  field("System",currentEvidence.system);
-  field("Evidence ID",currentEvidence.evidenceID);
-  field("Analysis Date (UTC)",currentEvidence.analysisDateTimeUTC);
-  field("PDF Generated (UTC)",new Date().toISOString());
-  title("2. ORIGINAL FILE");
-  Object.entries(currentEvidence.originalFile).forEach(([k,v])=>field(k,v));
-  title("3. IMAGE PROPERTIES");
-  Object.entries(currentEvidence.imageProperties).forEach(([k,v])=>field(k,v));
-  title("4. IMAGE INTEGRITY");
-  Object.entries(currentEvidence.integrity).forEach(([k,v])=>field(k,v));
-  title("5. ADVANCED METADATA");
-  const md=currentEvidence.metadataInspection;
-  field("Metadata Status",md.status);field("Total Fields",md.totalFields);
-  Object.entries(md.groups).forEach(([g,fs])=>{
-   title(g);Object.entries(fs).forEach(([k,v])=>field(k,v));
-  });
-  field("Unavailable Categories",md.unavailableCategories.join(", ")||"None");
-  field("GPS Privacy Notice",md.gpsPrivacyNotice);
-  title("6. FORENSIC EVALUATION");
-  Object.entries(currentEvidence.forensicEvaluation).forEach(([k,v])=>field(k,v));
-  title("7. RESEARCH LIMITATIONS");
-  currentEvidence.limitations.forEach((v,i)=>field("Limitation "+(i+1),v));
-  title("8. DISCLAIMER");
-  field("Scope","Preliminary technical inspection only. This report does not certify authenticity, establish AI generation or manipulation, or independently establish legal chain of custody.");
-  field("Integrity","A SHA-256 hash is a byte-level fingerprint. A match against a supplied JSON record does not authenticate that record or establish provenance.");
-  field("Original Image","This PDF contains the analysis record and not the original image.");
-  const count=doc.internal.getNumberOfPages();
-  for(let p=1;p<=count;p++){
-   doc.setPage(p);doc.setDrawColor(210,215,220);doc.line(m,ph-14,pw-m,ph-14);
-   doc.setFontSize(8);doc.setTextColor(110,120,130);
-   doc.text("VIST-AI ImageGuard | Preliminary Research Report",m,ph-8);
-   doc.text("Page "+p+" of "+count,pw-m,ph-8,{align:"right"});
-  }
+  function title(t){page(16);doc.setFillColor(35,49,70);doc.roundedRect(m,y-5,cw,10,2,2,"F");doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(255,145,35);doc.text(String(t),m+3,y+1);y+=13;}
+  function field(k,v){const lines=doc.splitTextToSize(String(v??"Not available"),cw-4);page(lines.length*4.5+12);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(35,50,70);doc.text(String(k)+":",m,y);y+=4.5;doc.setFont("helvetica","normal");doc.setTextColor(55,65,80);doc.text(lines,m+2,y);y+=lines.length*4.5+6;}
+  doc.setFillColor(16,24,39);doc.rect(0,0,pw,39,"F");doc.setTextColor(255,121,0);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("VIST-AI ImageGuard",m,17);doc.setTextColor(255,255,255);doc.setFontSize(11);doc.text("PRELIMINARY IMAGE FORENSIC REPORT",m,26);y=49;
+  title("1. REPORT IDENTIFICATION");field("System",currentEvidence.system);field("Evidence ID",currentEvidence.evidenceID);field("Analysis Date (UTC)",currentEvidence.analysisDateTimeUTC);field("PDF Generated (UTC)",new Date().toISOString());
+  title("2. ORIGINAL FILE");Object.entries(currentEvidence.originalFile).forEach(([k,v])=>field(k,v));
+  title("3. IMAGE PROPERTIES");Object.entries(currentEvidence.imageProperties).forEach(([k,v])=>field(k,v));
+  title("4. IMAGE INTEGRITY");Object.entries(currentEvidence.integrity).forEach(([k,v])=>field(k,v));
+  title("5. ADVANCED METADATA");const md=currentEvidence.metadataInspection;field("Metadata Status",md.status);field("Total Fields",md.totalFields);
+  Object.entries(md.groups).forEach(([g,fs])=>{title(g);Object.entries(fs).forEach(([k,v])=>field(k,v));});
+  field("Unavailable Categories",md.unavailableCategories.join(", ")||"None");field("GPS Privacy Notice",md.gpsPrivacyNotice);
+  title("6. FORENSIC EVALUATION");Object.entries(currentEvidence.forensicEvaluation).forEach(([k,v])=>field(k,v));
+  title("7. RESEARCH LIMITATIONS");currentEvidence.limitations.forEach((v,i)=>field("Limitation "+(i+1),v));
+  title("8. DISCLAIMER");field("Scope","Preliminary technical inspection only. This report does not certify authenticity, establish AI generation or manipulation, or independently establish legal chain of custody.");field("Integrity","A SHA-256 hash is a byte-level fingerprint. A match against a supplied JSON record does not authenticate that record or establish provenance.");field("Original Image","This PDF contains the analysis record and not the original image.");
+  const count=doc.internal.getNumberOfPages();for(let p=1;p<=count;p++){doc.setPage(p);doc.setDrawColor(210,215,220);doc.line(m,ph-14,pw-m,ph-14);doc.setFontSize(8);doc.setTextColor(110,120,130);doc.text("VIST-AI ImageGuard | Preliminary Research Report",m,ph-8);doc.text("Page "+p+" of "+count,pw-m,ph-8,{align:"right"});}
   doc.save(currentEvidence.evidenceID+".pdf");
- }catch(e){alert("PDF generation failed: "+e.message);}
- finally{btn.disabled=false;}
+ }catch(e){alert("PDF generation failed: "+e.message);}finally{btn.disabled=false;}
 }
 
-async function readEvidenceJSON(file){
- if(!file)throw new Error("Both JSON Evidence Records are required.");
- if(file.size>2*1024*1024)throw new Error("A JSON file exceeds the 2 MB limit.");
- let obj;
- try{obj=JSON.parse(await file.text());}
- catch(e){throw new Error("A selected file is not valid JSON: "+e.message);}
- if(!isObject(obj))throw new Error("JSON root must be an object.");
- if(obj.system!=="VIST-AI ImageGuard"||obj.recordType!=="Preliminary Image Forensic Evidence Record")throw new Error("A selected JSON file is not a VIST-AI ImageGuard Evidence Record.");
- if(!obj.originalFile||!obj.integrity||obj.integrity.algorithm!=="SHA-256"||!/^[a-f0-9]{64}$/i.test(obj.integrity.hash||""))throw new Error("A selected record has missing or invalid file/hash information.");
- return obj;
-}
-
+async function readEvidenceJSON(file){if(!file)throw new Error("Both JSON Evidence Records are required.");if(file.size>2*1024*1024)throw new Error("A JSON file exceeds the 2 MB limit.");let obj;try{obj=JSON.parse(await file.text());}catch(e){throw new Error("A selected file is not valid JSON: "+e.message);}if(!isObject(obj))throw new Error("JSON root must be an object.");if(obj.system!=="VIST-AI ImageGuard"||obj.recordType!=="Preliminary Image Forensic Evidence Record")throw new Error("A selected JSON file is not a VIST-AI ImageGuard Evidence Record.");if(!obj.originalFile||!obj.integrity||obj.integrity.algorithm!=="SHA-256"||!/^[a-f0-9]{64}$/i.test(obj.integrity.hash||""))throw new Error("A selected record has missing or invalid file/hash information.");return obj;}
 async function verifyIntegrity(){
- const jf=document.getElementById("jsonInput").files[0];
- const im=document.getElementById("verifyImageInput").files[0];
- const out=document.getElementById("verificationResult");
- const btn=document.getElementById("verifyButton");
- if(!jf||!im){out.innerHTML='<div class="result-item status-error">Please select both a JSON Evidence Record and an image.</div>';return;}
- if(!allowedTypes.includes(im.type)||im.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Unsupported image format or image exceeds 20 MB.</div>';return;}
+ const jf=document.getElementById("jsonInput").files[0],im=document.getElementById("verifyImageInput").files[0],out=document.getElementById("verificationResult"),btn=document.getElementById("verifyButton");
+ if(!jf||!im){out.innerHTML='<div class="result-item status-error">Please select both a JSON Evidence Record and an image.</div>';return;}if(!allowedTypes.includes(im.type)||im.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Unsupported image format or image exceeds 20 MB.</div>';return;}
  btn.disabled=true;out.textContent="Verifying image integrity...";
- try{
-  const ev=await readEvidenceJSON(jf),hash=await calculateSHA256(im),match=hash===ev.integrity.hash.toLowerCase();
-  out.innerHTML=`<div class="result-item"><h3 class="${match?"status-match":"status-mismatch"}">${match?"HASH MATCH":"HASH MISMATCH"}</h3>${match?"Selected image hash matches the hash stored in the JSON record.":"Selected image hash differs from the hash stored in the JSON record."}</div>
-  <div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(ev.evidenceID||"Not available")}</code></div>
-  <div class="result-item"><strong>Recorded File:</strong><br>${escapeHTML(ev.originalFile.fileName||"Not available")}</div>
-  <div class="result-item"><strong>Selected File:</strong><br>${escapeHTML(im.name)}</div>
-  <div class="result-item"><strong>Recorded SHA-256:</strong><br><code>${escapeHTML(ev.integrity.hash)}</code></div>
-  <div class="result-item"><strong>Calculated SHA-256:</strong><br><code>${hash}</code></div>
-  <div class="result-item"><strong>Verification Time (UTC):</strong><br>${new Date().toISOString()}</div>
-  <div class="result-item">Byte-level comparison only; no authenticity, provenance or chain-of-custody conclusion.</div>`;
- }catch(e){
-  out.innerHTML=`<div class="result-item status-error">${escapeHTML(e.message)}</div>`;
- }finally{btn.disabled=false;}
+ try{const ev=await readEvidenceJSON(jf),hash=await calculateSHA256(im),match=hash===ev.integrity.hash.toLowerCase();out.innerHTML=`<div class="result-item"><h3 class="${match?"status-match":"status-mismatch"}">${match?"HASH MATCH":"HASH MISMATCH"}</h3>${match?"Selected image hash matches the hash stored in the JSON record.":"Selected image hash differs from the hash stored in the JSON record."}</div><div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(ev.evidenceID||"Not available")}</code></div><div class="result-item"><strong>Recorded File:</strong><br>${escapeHTML(ev.originalFile.fileName||"Not available")}</div><div class="result-item"><strong>Selected File:</strong><br>${escapeHTML(im.name)}</div><div class="result-item"><strong>Recorded SHA-256:</strong><br><code>${escapeHTML(ev.integrity.hash)}</code></div><div class="result-item"><strong>Calculated SHA-256:</strong><br><code>${hash}</code></div><div class="result-item"><strong>Verification Time (UTC):</strong><br>${new Date().toISOString()}</div><div class="result-item">Byte-level comparison only; no authenticity, provenance or chain-of-custody conclusion.</div>`;}catch(e){out.innerHTML=`<div class="result-item status-error">${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
 
 function validateEvidenceObject(e){
@@ -478,643 +216,150 @@ function validateEvidenceObject(e){
  if(e.recordType!=="Preliminary Image Forensic Evidence Record")err("Record type is missing or incorrect.");
  if(typeof e.evidenceID!=="string"||!/^VIST-IG-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/i.test(e.evidenceID))err("Evidence ID is missing or invalid.");
  if(typeof e.analysisDateTimeUTC!=="string"||Number.isNaN(Date.parse(e.analysisDateTimeUTC)))err("Analysis date is missing or invalid.");
- if(!isObject(e.originalFile))err("Original file information is missing.");
- else{
-  const f=e.originalFile;
-  if(typeof f.fileName!=="string"||!f.fileName.trim())err("Original file name is missing.");
-  if(typeof f.fileType!=="string"||!f.fileType.trim())err("Original file type is missing.");
-  if(!Number.isSafeInteger(f.fileSizeBytes)||f.fileSizeBytes<=0)err("File size must be a positive whole number.");
- }
- if(!isObject(e.imageProperties))err("Image properties are missing.");
- else{
-  const p=e.imageProperties;
-  if(!Number.isSafeInteger(p.widthPixels)||p.widthPixels<=0)err("Image width is invalid.");
-  if(!Number.isSafeInteger(p.heightPixels)||p.heightPixels<=0)err("Image height is invalid.");
-  if(!Number.isSafeInteger(p.totalPixels)||p.totalPixels<=0)err("Total pixels is invalid.");
-  if(Number.isSafeInteger(p.widthPixels)&&Number.isSafeInteger(p.heightPixels)&&Number.isSafeInteger(p.totalPixels)&&p.widthPixels*p.heightPixels!==p.totalPixels)err("Total pixels does not equal width multiplied by height.");
- }
- if(!isObject(e.integrity))err("Integrity information is missing.");
- else{
-  if(e.integrity.algorithm!=="SHA-256")err("Integrity algorithm must be SHA-256.");
-  if(typeof e.integrity.hash!=="string"||!/^[a-f0-9]{64}$/i.test(e.integrity.hash))err("SHA-256 hash must contain 64 hexadecimal characters.");
-  if(typeof e.integrity.status!=="string"||!e.integrity.status.trim())warn("Integrity status description is missing.");
- }
- if(!isObject(e.metadataInspection))err("Metadata inspection section is missing.");
- else{
-  const m=e.metadataInspection;
-  if(typeof m.status!=="string")err("Metadata status is invalid.");
-  if(!isObject(m.supportedFields))err("Supported metadata fields must be an object.");
-  if(!isObject(m.groups))err("Metadata groups must be an object.");
-  if(!Number.isSafeInteger(m.totalFields)||m.totalFields<0)err("Metadata totalFields is invalid.");
-  if(!Array.isArray(m.unavailableCategories))err("Unavailable categories must be an array.");
-  if(isObject(m.supportedFields)&&Number.isSafeInteger(m.totalFields)&&Object.keys(m.supportedFields).length!==m.totalFields)err("Metadata totalFields does not match supportedFields.");
-  if(isObject(m.supportedFields)&&isObject(m.groups)){
-   const grouped={};
-   Object.entries(m.groups).forEach(([g,fs])=>{
-    if(!isObject(fs)){err("Metadata group '"+g+"' is invalid.");return;}
-    Object.entries(fs).forEach(([k,v])=>{
-     grouped[k]=v;
-     if(!Object.prototype.hasOwnProperty.call(m.supportedFields,k))err("Grouped field '"+k+"' is missing from supportedFields.");
-     else if(m.supportedFields[k]!==v)err("Metadata value '"+k+"' differs between group and supportedFields.");
-    });
-   });
-   Object.keys(m.supportedFields).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(grouped,k))warn("Supported field '"+k+"' is not in a metadata group.");});
-  }
-  if(isObject(m.groups)&&Array.isArray(m.unavailableCategories))m.unavailableCategories.forEach(c=>{if(Object.prototype.hasOwnProperty.call(m.groups,c))err("Category '"+c+"' is both available and unavailable.");});
-  if(!m.gpsPrivacyNotice||typeof m.gpsPrivacyNotice!=="string")warn("GPS privacy notice is not included.");
- }
- if(!isObject(e.forensicEvaluation))err("Forensic evaluation section is missing.");
- else["aiAuthenticity","manipulationStatus","researchStatus"].forEach(k=>{if(typeof e.forensicEvaluation[k]!=="string"||!e.forensicEvaluation[k].trim())err("Forensic evaluation field '"+k+"' is missing.");});
- if(!Array.isArray(e.limitations))err("Research limitations must be an array.");
- else if(!e.limitations.length)warn("No research limitations are listed.");
+ if(!isObject(e.originalFile))err("Original file information is missing.");else{const f=e.originalFile;if(typeof f.fileName!=="string"||!f.fileName.trim())err("Original file name is missing.");if(typeof f.fileType!=="string"||!f.fileType.trim())err("Original file type is missing.");if(!Number.isSafeInteger(f.fileSizeBytes)||f.fileSizeBytes<=0)err("File size must be a positive whole number.");}
+ if(!isObject(e.imageProperties))err("Image properties are missing.");else{const p=e.imageProperties;if(!Number.isSafeInteger(p.widthPixels)||p.widthPixels<=0)err("Image width is invalid.");if(!Number.isSafeInteger(p.heightPixels)||p.heightPixels<=0)err("Image height is invalid.");if(!Number.isSafeInteger(p.totalPixels)||p.totalPixels<=0)err("Total pixels is invalid.");if(Number.isSafeInteger(p.widthPixels)&&Number.isSafeInteger(p.heightPixels)&&Number.isSafeInteger(p.totalPixels)&&p.widthPixels*p.heightPixels!==p.totalPixels)err("Total pixels does not equal width multiplied by height.");}
+ if(!isObject(e.integrity))err("Integrity information is missing.");else{if(e.integrity.algorithm!=="SHA-256")err("Integrity algorithm must be SHA-256.");if(typeof e.integrity.hash!=="string"||!/^[a-f0-9]{64}$/i.test(e.integrity.hash))err("SHA-256 hash must contain 64 hexadecimal characters.");if(typeof e.integrity.status!=="string"||!e.integrity.status.trim())warn("Integrity status description is missing.");}
+ if(!isObject(e.metadataInspection))err("Metadata inspection section is missing.");else{const m=e.metadataInspection;if(typeof m.status!=="string")err("Metadata status is invalid.");if(!isObject(m.supportedFields))err("Supported metadata fields must be an object.");if(!isObject(m.groups))err("Metadata groups must be an object.");if(!Number.isSafeInteger(m.totalFields)||m.totalFields<0)err("Metadata totalFields is invalid.");if(!Array.isArray(m.unavailableCategories))err("Unavailable categories must be an array.");
+ if(isObject(m.supportedFields)&&Number.isSafeInteger(m.totalFields)&&Object.keys(m.supportedFields).length!==m.totalFields)err("Metadata totalFields does not match supportedFields.");
+ if(isObject(m.supportedFields)&&isObject(m.groups)){const grouped={};Object.entries(m.groups).forEach(([g,fs])=>{if(!isObject(fs)){err("Metadata group '"+g+"' is invalid.");return;}Object.entries(fs).forEach(([k,v])=>{grouped[k]=v;if(!Object.prototype.hasOwnProperty.call(m.supportedFields,k))err("Grouped field '"+k+"' is missing from supportedFields.");else if(m.supportedFields[k]!==v)err("Metadata value '"+k+"' differs between group and supportedFields.");});});Object.keys(m.supportedFields).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(grouped,k))warn("Supported field '"+k+"' is not in a metadata group.");});}
+ if(isObject(m.groups)&&Array.isArray(m.unavailableCategories))m.unavailableCategories.forEach(c=>{if(Object.prototype.hasOwnProperty.call(m.groups,c))err("Category '"+c+"' is both available and unavailable.");});
+ if(!m.gpsPrivacyNotice||typeof m.gpsPrivacyNotice!=="string")warn("GPS privacy notice is not included.");}
+ if(!isObject(e.forensicEvaluation))err("Forensic evaluation section is missing.");else["aiAuthenticity","manipulationStatus","researchStatus"].forEach(k=>{if(typeof e.forensicEvaluation[k]!=="string"||!e.forensicEvaluation[k].trim())err("Forensic evaluation field '"+k+"' is missing.");});
+ if(!Array.isArray(e.limitations))err("Research limitations must be an array.");else if(!e.limitations.length)warn("No research limitations are listed.");
  return{status:errors.length?"INVALID":warnings.length?"VALID WITH WARNINGS":"VALID",errors,warnings};
 }
-
 async function validateEvidenceRecord(){
- const file=document.getElementById("validationJsonInput").files[0];
- const out=document.getElementById("validationResult");
- const btn=document.getElementById("validateButton");
- if(!file){out.innerHTML='<div class="result-item status-error">Please select a JSON Evidence Record.</div>';return;}
- if(file.size>2*1024*1024){out.innerHTML='<div class="result-item status-error">JSON exceeds 2 MB.</div>';return;}
+ const file=document.getElementById("validationJsonInput").files[0],out=document.getElementById("validationResult"),btn=document.getElementById("validateButton");if(!file){out.innerHTML='<div class="result-item status-error">Please select a JSON Evidence Record.</div>';return;}if(file.size>2*1024*1024){out.innerHTML='<div class="result-item status-error">JSON exceeds 2 MB.</div>';return;}
  btn.disabled=true;out.textContent="Validating Evidence Record...";
- try{
-  const e=JSON.parse(await file.text()),r=validateEvidenceObject(e);
-  const cls=r.status==="INVALID"?"status-error":r.status==="VALID WITH WARNINGS"?"status-warning":"status-valid";
-  let h=`<div class="result-item"><h3 class="${cls}">${r.status}</h3><strong>File:</strong><br>${escapeHTML(file.name)}</div>
-  <div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(e?.evidenceID||"Not available")}</code></div>
-  <div class="result-item"><strong>Errors:</strong> ${r.errors.length}<br><strong>Warnings:</strong> ${r.warnings.length}</div>`;
-  if(r.errors.length)h+=`<div class="result-item"><h3 class="status-error">Validation Errors</h3><ul class="validation-list">${r.errors.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul></div>`;
-  if(r.warnings.length)h+=`<div class="result-item"><h3 class="status-warning">Warnings</h3><ul class="validation-list">${r.warnings.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul></div>`;
-  if(r.status==="VALID")h+='<div class="result-item status-valid">All implemented structural and consistency checks passed.</div>';
-  h+='<div class="result-item">Structural and consistency validation only. This does not authenticate the record or establish its origin, digital signature or legal chain of custody.</div>';
-  out.innerHTML=h;
- }catch(e){
-  out.innerHTML=`<div class="result-item status-error"><h3>INVALID JSON</h3>${escapeHTML(e.message)}</div>`;
- }finally{btn.disabled=false;}
+ try{const e=JSON.parse(await file.text()),r=validateEvidenceObject(e),cls=r.status==="INVALID"?"status-error":r.status==="VALID WITH WARNINGS"?"status-warning":"status-valid";let h=`<div class="result-item"><h3 class="${cls}">${r.status}</h3><strong>File:</strong><br>${escapeHTML(file.name)}</div><div class="result-item"><strong>Evidence ID:</strong><br><code>${escapeHTML(e?.evidenceID||"Not available")}</code></div><div class="result-item"><strong>Errors:</strong> ${r.errors.length}<br><strong>Warnings:</strong> ${r.warnings.length}</div>`;
+ if(r.errors.length)h+=`<div class="result-item"><h3 class="status-error">Validation Errors</h3><ul class="validation-list">${r.errors.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul></div>`;
+ if(r.warnings.length)h+=`<div class="result-item"><h3 class="status-warning">Warnings</h3><ul class="validation-list">${r.warnings.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul></div>`;
+ if(r.status==="VALID")h+='<div class="result-item status-valid">All implemented structural and consistency checks passed.</div>';
+ h+='<div class="result-item">Structural and consistency validation only. This does not authenticate the record or establish its origin, digital signature or legal chain of custody.</div>';out.innerHTML=h;
+ }catch(e){out.innerHTML=`<div class="result-item status-error"><h3>INVALID JSON</h3>${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
 
-function flattenMetadata(e){
- const src=e?.metadataInspection?.supportedFields;
- return isObject(src)?src:{};
-}
-function compareField(a,b){
- if(a===undefined&&b!==undefined)return"NEW";
- if(a!==undefined&&b===undefined)return"MISSING";
- if(a!==b)return"CHANGED";
- return"SAME";
-}
-function isEmptyMetadataValue(v){
- return v===null||v===undefined||(typeof v==="string"&&v.trim()==="");
-}
-function classifyMetadataField(a,b,hasA,hasB){
- if(hasA&&!hasB)return"ONLY IN A";
- if(!hasA&&hasB)return"ONLY IN B";
- if(!hasA&&!hasB)return"SAME";
- if(isEmptyMetadataValue(a)&&isEmptyMetadataValue(b))return"EMPTY";
- if(a!==b)return"CHANGED";
- return"SAME";
-}
-function displayMetadataValue(v,present){
- if(!present)return"Not present";
- if(isEmptyMetadataValue(v))return"Empty";
- return String(v);
-}
-
+function flattenMetadata(e){const src=e?.metadataInspection?.supportedFields;return isObject(src)?src:{};}
+function compareField(a,b){if(a===undefined&&b!==undefined)return"NEW";if(a!==undefined&&b===undefined)return"MISSING";if(a!==b)return"CHANGED";return"SAME";}
+function isEmptyMetadataValue(v){return v===null||v===undefined||(typeof v==="string"&&v.trim()==="");}
+function classifyMetadataField(a,b,hasA,hasB){if(hasA&&!hasB)return"ONLY IN A";if(!hasA&&hasB)return"ONLY IN B";if(!hasA&&!hasB)return"SAME";if(isEmptyMetadataValue(a)&&isEmptyMetadataValue(b))return"EMPTY";if(a!==b)return"CHANGED";return"SAME";}
+function displayMetadataValue(v,present){if(!present)return"Not present";if(isEmptyMetadataValue(v))return"Empty";return String(v);}
 async function compareEvidence(){
- const ja=document.getElementById("compareJsonA").files[0];
- const jb=document.getElementById("compareJsonB").files[0];
- const ia=document.getElementById("compareImageA").files[0];
- const ib=document.getElementById("compareImageB").files[0];
- const out=document.getElementById("comparisonResult");
- const btn=document.getElementById("compareButton");
- const exportBtn=document.getElementById("comparisonExportButton");
+ const ja=document.getElementById("compareJsonA").files[0],jb=document.getElementById("compareJsonB").files[0],ia=document.getElementById("compareImageA").files[0],ib=document.getElementById("compareImageB").files[0],out=document.getElementById("comparisonResult"),btn=document.getElementById("compareButton"),exportBtn=document.getElementById("comparisonExportButton");
  if(!ja||!jb||!ia||!ib){out.innerHTML='<div class="result-item status-error">Please select both JSON records and both corresponding original images.</div>';return;}
  if(!allowedTypes.includes(ia.type)||!allowedTypes.includes(ib.type)||ia.size>20*1024*1024||ib.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Both images must be JPEG, PNG or WebP and no larger than 20 MB.</div>';return;}
  btn.disabled=true;exportBtn.disabled=true;out.textContent="Reading records and recalculating both SHA-256 hashes...";
  try{
-  const [a,b]=await Promise.all([readEvidenceJSON(ja),readEvidenceJSON(jb)]);
-  const [hashA,hashB]=await Promise.all([calculateSHA256(ia),calculateSHA256(ib)]);
-  const hashMatchA=hashA===a.integrity.hash.toLowerCase();
-  const hashMatchB=hashB===b.integrity.hash.toLowerCase();
-  const metaA=flattenMetadata(a),metaB=flattenMetadata(b);
-  const names=[...new Set([...Object.keys(metaA),...Object.keys(metaB)])].sort();
-  const metadataDiff=[];
-  const counts={same:0,changed:0,onlyInA:0,onlyInB:0,empty:0};
-  names.forEach(name=>{
-   const hasA=Object.prototype.hasOwnProperty.call(metaA,name);
-   const hasB=Object.prototype.hasOwnProperty.call(metaB,name);
-   const status=classifyMetadataField(metaA[name],metaB[name],hasA,hasB);
-   if(status==="SAME")counts.same++;
-   else if(status==="CHANGED")counts.changed++;
-   else if(status==="ONLY IN A")counts.onlyInA++;
-   else if(status==="ONLY IN B")counts.onlyInB++;
-   else if(status==="EMPTY")counts.empty++;
-   if(status!=="SAME")metadataDiff.push({field:name,status,valueA:hasA?metaA[name]:null,valueB:hasB?metaB[name]:null,presentInA:hasA,presentInB:hasB});
-  });
+  const [a,b]=await Promise.all([readEvidenceJSON(ja),readEvidenceJSON(jb)]),[hashA,hashB]=await Promise.all([calculateSHA256(ia),calculateSHA256(ib)]);
+  const hashMatchA=hashA===a.integrity.hash.toLowerCase(),hashMatchB=hashB===b.integrity.hash.toLowerCase(),metaA=flattenMetadata(a),metaB=flattenMetadata(b),names=[...new Set([...Object.keys(metaA),...Object.keys(metaB)])].sort(),metadataDiff=[],counts={same:0,changed:0,onlyInA:0,onlyInB:0,empty:0};
+  names.forEach(name=>{const hasA=Object.prototype.hasOwnProperty.call(metaA,name),hasB=Object.prototype.hasOwnProperty.call(metaB,name),status=classifyMetadataField(metaA[name],metaB[name],hasA,hasB);if(status==="SAME")counts.same++;else if(status==="CHANGED")counts.changed++;else if(status==="ONLY IN A")counts.onlyInA++;else if(status==="ONLY IN B")counts.onlyInB++;else if(status==="EMPTY")counts.empty++;if(status!=="SAME")metadataDiff.push({field:name,status,valueA:hasA?metaA[name]:null,valueB:hasB?metaB[name]:null,presentInA:hasA,presentInB:hasB});});
   const fileDiff=["fileName","fileType","fileSizeBytes"].map(k=>({field:k,valueA:a.originalFile?.[k]??null,valueB:b.originalFile?.[k]??null,status:compareField(a.originalFile?.[k],b.originalFile?.[k])})).filter(x=>x.status!=="SAME");
   const imageDiff=["widthPixels","heightPixels","totalPixels"].map(k=>({field:k,valueA:a.imageProperties?.[k]??null,valueB:b.imageProperties?.[k]??null,status:compareField(a.imageProperties?.[k],b.imageProperties?.[k])})).filter(x=>x.status!=="SAME");
-  const record={
-   system:"VIST-AI ImageGuard",
-   reportType:"Evidence Comparison & Change Detection Report",
-   comparisonDateTimeUTC:new Date().toISOString(),
-   evidenceA:{evidenceID:a.evidenceID||null,analysisDateTimeUTC:a.analysisDateTimeUTC||null,recordedFileName:a.originalFile.fileName||null,selectedImageName:ia.name,recordedSHA256:a.integrity.hash,calculatedSHA256:hashA,hashResult:hashMatchA?"MATCH":"MISMATCH"},
-   evidenceB:{evidenceID:b.evidenceID||null,analysisDateTimeUTC:b.analysisDateTimeUTC||null,recordedFileName:b.originalFile.fileName||null,selectedImageName:ib.name,recordedSHA256:b.integrity.hash,calculatedSHA256:hashB,hashResult:hashMatchB?"MATCH":"MISMATCH"},
-   recordComparison:{sameEvidenceID:a.evidenceID===b.evidenceID,analysisDates:{A:a.analysisDateTimeUTC||null,B:b.analysisDateTimeUTC||null},fileDifferences:fileDiff,imagePropertyDifferences:imageDiff},
-   metadataComparison:{summary:counts,differences:metadataDiff},
-   limitations:["A hash match indicates byte-level equality with the supplied JSON record only.","Differences do not prove manipulation, AI generation, authenticity or falsity.","The supplied JSON records are not authenticated by this comparison.","This report does not establish provenance or legal chain of custody."]
-  };
+  const record={system:"VIST-AI ImageGuard",reportType:"Evidence Comparison & Change Detection Report",comparisonDateTimeUTC:new Date().toISOString(),evidenceA:{evidenceID:a.evidenceID||null,analysisDateTimeUTC:a.analysisDateTimeUTC||null,recordedFileName:a.originalFile.fileName||null,selectedImageName:ia.name,recordedSHA256:a.integrity.hash,calculatedSHA256:hashA,hashResult:hashMatchA?"MATCH":"MISMATCH"},evidenceB:{evidenceID:b.evidenceID||null,analysisDateTimeUTC:b.analysisDateTimeUTC||null,recordedFileName:b.originalFile.fileName||null,selectedImageName:ib.name,recordedSHA256:b.integrity.hash,calculatedSHA256:hashB,hashResult:hashMatchB?"MATCH":"MISMATCH"},recordComparison:{sameEvidenceID:a.evidenceID===b.evidenceID,analysisDates:{A:a.analysisDateTimeUTC||null,B:b.analysisDateTimeUTC||null},fileDifferences:fileDiff,imagePropertyDifferences:imageDiff},metadataComparison:{summary:counts,differences:metadataDiff},limitations:["A hash match indicates byte-level equality with the supplied JSON record only.","Differences do not prove manipulation, AI generation, authenticity or falsity.","The supplied JSON records are not authenticated by this comparison.","This report does not establish provenance or legal chain of custody."]};
   currentComparison=record;exportBtn.disabled=false;
   const hashBox=(label,item)=>`<div class="result-item"><strong>${label} — ${item.hashResult}</strong><br>Evidence ID: <code>${escapeHTML(item.evidenceID||"Not available")}</code><br>Recorded file: ${escapeHTML(item.recordedFileName||"Not available")}<br>Selected file: ${escapeHTML(item.selectedImageName)}<br>Recorded SHA-256: <code>${escapeHTML(item.recordedSHA256)}</code><br>Calculated SHA-256: <code>${item.calculatedSHA256}</code></div>`;
   const diffList=items=>items.length?'<div class="result-item">'+items.map(x=>`<div class="result-item"><strong>${escapeHTML(x.field)} — ${x.status}</strong><br>A: ${escapeHTML(x.valueA??"Not available")}<br>B: ${escapeHTML(x.valueB??"Not available")}</div>`).join("")+'</div>':'<div class="result-item status-valid">No differences found in these fields.</div>';
-  let h=`<h3>1. Live SHA-256 Verification</h3>${hashBox("Evidence A",record.evidenceA)}${hashBox("Evidence B",record.evidenceB)}
-  <h3>2. Evidence Record Comparison</h3>
-  <div class="result-item">Evidence IDs: ${a.evidenceID===b.evidenceID?"Same":"Different"}<br>Analysis dates: ${escapeHTML(a.analysisDateTimeUTC||"Not available")} / ${escapeHTML(b.analysisDateTimeUTC||"Not available")}</div>
-  <h3>3. File Information Differences</h3>${diffList(fileDiff)}
-  <h3>4. Image Property Differences</h3>${diffList(imageDiff)}
-  <h3>5. Metadata Comparison</h3>
-  <div class="result-item"><strong>SAME:</strong> ${counts.same}<br><strong>CHANGED:</strong> ${counts.changed}<br><strong>ONLY IN A:</strong> ${counts.onlyInA}<br><strong>ONLY IN B:</strong> ${counts.onlyInB}<br><strong>EMPTY:</strong> ${counts.empty}</div>
-  <div class="result-item preview-note">ONLY IN A/B means the field is absent from the other record. EMPTY means the field exists in both records but both values are blank.</div>`;
-  if(metadataDiff.length){
-   h+='<div class="result-item"><strong>Metadata differences:</strong>';
-   metadataDiff.forEach(d=>h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${escapeHTML(d.status)}</strong><br>A: ${escapeHTML(displayMetadataValue(d.valueA,d.presentInA))}<br>B: ${escapeHTML(displayMetadataValue(d.valueB,d.presentInB))}</div>`);
-   h+='</div>';
-  }
-  h+='<h3>6. Interpretation &amp; Limitations</h3><div class="result-item">Differences are observations only. They do not independently prove that either image was altered, generated by AI, authentic or inauthentic.</div>';
-  out.innerHTML=h;
- }catch(e){
-  currentComparison=null;
-  out.innerHTML=`<div class="result-item status-error"><strong>Comparison Error:</strong><br>${escapeHTML(e.message)}</div>`;
- }finally{btn.disabled=false;}
+  let h=`<h3>1. Live SHA-256 Verification</h3>${hashBox("Evidence A",record.evidenceA)}${hashBox("Evidence B",record.evidenceB)}<h3>2. Evidence Record Comparison</h3><div class="result-item">Evidence IDs: ${a.evidenceID===b.evidenceID?"Same":"Different"}<br>Analysis dates: ${escapeHTML(a.analysisDateTimeUTC||"Not available")} / ${escapeHTML(b.analysisDateTimeUTC||"Not available")}</div><h3>3. File Information Differences</h3>${diffList(fileDiff)}<h3>4. Image Property Differences</h3>${diffList(imageDiff)}<h3>5. Metadata Comparison</h3><div class="result-item"><strong>SAME:</strong> ${counts.same}<br><strong>CHANGED:</strong> ${counts.changed}<br><strong>ONLY IN A:</strong> ${counts.onlyInA}<br><strong>ONLY IN B:</strong> ${counts.onlyInB}<br><strong>EMPTY:</strong> ${counts.empty}</div><div class="result-item preview-note">ONLY IN A/B means the field is absent from the other record. EMPTY means the field exists in both records but both values are blank.</div>`;
+  if(metadataDiff.length){h+='<div class="result-item"><strong>Metadata differences:</strong>';metadataDiff.forEach(d=>h+=`<div class="result-item"><strong>${escapeHTML(d.field)} — ${escapeHTML(d.status)}</strong><br>A: ${escapeHTML(displayMetadataValue(d.valueA,d.presentInA))}<br>B: ${escapeHTML(displayMetadataValue(d.valueB,d.presentInB))}</div>`);h+='</div>';}
+  h+='<h3>6. Interpretation &amp; Limitations</h3><div class="result-item">Differences are observations only. They do not independently prove that either image was altered, generated by AI, authentic or inauthentic.</div>';out.innerHTML=h;
+ }catch(e){currentComparison=null;out.innerHTML=`<div class="result-item status-error"><strong>Comparison Error:</strong><br>${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
+function exportComparison(){if(!currentComparison){alert("Run the comparison first.");return;}downloadJSON(currentComparison,"VIST-AI-ImageGuard-Comparison-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");}
 
-function exportComparison(){
- if(!currentComparison){alert("Run the comparison first.");return;}
- downloadJSON(currentComparison,"VIST-AI-ImageGuard-Comparison-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");
-}
-
-/* MODULE 8 — AI IMAGE RESEARCH */
-
-function readAscii(bytes,start,end){
- let s="";
- for(let i=start;i<Math.min(end,bytes.length);i++){
-  const c=bytes[i];s+=(c>=32&&c<=126)?String.fromCharCode(c):" ";
- }
- return s;
-}
-
+/* MODULE 8: indicator-based research, not an AI classifier */
+function readAscii(bytes,start,end){let s="";for(let i=start;i<Math.min(end,bytes.length);i++){const c=bytes[i];s+=(c>=32&&c<=126)?String.fromCharCode(c):" ";}return s;}
 function detectFileSignature(bytes){
  if(bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47&&bytes[4]===0x0d&&bytes[5]===0x0a&&bytes[6]===0x1a&&bytes[7]===0x0a)return"PNG";
  if(bytes.length>=3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return"JPEG";
  if(bytes.length>=12&&readAscii(bytes,0,4)==="RIFF"&&readAscii(bytes,8,12)==="WEBP")return"WEBP";
  return"UNKNOWN / UNRECOGNIZED";
 }
-
+function classifyIndicator(value){return value?"POTENTIAL INDICATOR":"NOT OBSERVED";}
 async function runImageResearch(){
- const file=document.getElementById("researchImageInput").files[0];
- const out=document.getElementById("researchResult");
- const btn=document.getElementById("researchButton");
- const exportBtn=document.getElementById("researchExportButton");
+ const file=document.getElementById("researchImageInput").files[0],out=document.getElementById("researchResult"),btn=document.getElementById("researchButton"),exportBtn=document.getElementById("researchExportButton");
  if(!file){out.innerHTML='<div class="result-item status-error">Please select an image first.</div>';return;}
  if(!allowedTypes.includes(file.type)||file.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Choose a JPEG, PNG or WebP image up to 20 MB.</div>';return;}
  btn.disabled=true;exportBtn.disabled=true;out.textContent="Researching technical indicators...";
  try{
-  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
-  const sig=detectFileSignature(bytes);
-  const extension=(file.name.split(".").pop()||"").toLowerCase();
-  const mime=file.type||"unknown";
-  const metadata=inspectAdvancedMetadata(buffer);
-  const fields=metadata.supportedFields||{};
-  const fieldText=Object.entries(fields).map(([k,v])=>k+" "+v).join(" ").toLowerCase();
+  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),sig=detectFileSignature(bytes),extension=(file.name.split(".").pop()||"").toLowerCase(),mime=file.type||"unknown";
+  const metadata=inspectAdvancedMetadata(buffer),fields=metadata.supportedFields||{},fieldText=Object.entries(fields).map(([k,v])=>k+" "+v).join(" ").toLowerCase();
   const aiTerms=["midjourney","stable diffusion","stability ai","dall-e","dalle","firefly","adobe firefly","comfyui","automatic1111","novelai","leonardo.ai","ideogram","flux"];
   const foundTerms=aiTerms.filter(t=>fieldText.includes(t));
   const creatorFields=["CreatorTool","Software","ProcessingSoftware","HostComputer"].filter(k=>fields[k]!==undefined).map(k=>({field:k,value:fields[k]}));
-  const scanText=readAscii(bytes,0,Math.min(bytes.length,2*1024*1024));
-  const c2paMarker=/c2pa|content.credentials|jumbf|manifest store/i.test(scanText)||/c2pa|content.credentials|jumbf|manifest store/i.test(fieldText);
+  const c2paMarker=bytes.length>0&&(/c2pa|content.credentials|jumbf|manifest store/i.test(readAscii(bytes,0,Math.min(bytes.length,Math.min(2*1024*1024,bytes.length))))||/c2pa|content.credentials|jumbf|manifest store/i.test(fieldText));
   const mimeExpected={PNG:"image/png",JPEG:"image/jpeg",WEBP:"image/webp"}[sig]||null;
   let dimensions={width:null,height:null},pixelStats=null;
   const objectURL=URL.createObjectURL(file);
-  try{
-   const img=new Image();img.src=objectURL;await img.decode();
-   dimensions={width:img.naturalWidth,height:img.naturalHeight};
-   const canvas=document.createElement("canvas");
-   const ctx=canvas.getContext("2d",{willReadFrequently:true});
-   const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));
-   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-   let transparent=0,sum=0,sumSq=0,n=0;
-   for(let i=0;i<d.length;i+=4){
-    if(d[i+3]<255)transparent++;
-    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
-    sum+=lum;sumSq+=lum*lum;n++;
-   }
-   const mean=sum/n,variance=Math.max(0,sumSq/n-mean*mean);
-   pixelStats={sampleWidth:canvas.width,sampleHeight:canvas.height,sampledPixels:n,transparentPixelPercent:Number((transparent/n*100).toFixed(2)),meanLuminance:Number(mean.toFixed(2)),luminanceStdDev:Number(Math.sqrt(variance).toFixed(2)),sampling:"Downscaled browser canvas sample; descriptive statistics only"};
+  try{const img=new Image();img.src=objectURL;await img.decode();dimensions={width:img.naturalWidth,height:img.naturalHeight};
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.drawImage(img,0,0,canvas.width,canvas.height);const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;let transparent=0,sum=0,sumSq=0,n=0;
+   for(let i=0;i<d.length;i+=4){if(d[i+3]<255)transparent++;const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];sum+=lum;sumSq+=lum*lum;n++;}
+   const mean=sum/n,variance=Math.max(0,sumSq/n-mean*mean);pixelStats={sampleWidth:canvas.width,sampleHeight:canvas.height,sampledPixels:n,transparentPixelPercent:Number((transparent/n*100).toFixed(2)),meanLuminance:Number(mean.toFixed(2)),luminanceStdDev:Number(Math.sqrt(variance).toFixed(2)),sampling:"Downscaled browser canvas sample; descriptive statistics only"};
   }finally{URL.revokeObjectURL(objectURL);}
   const hash=await calculateSHA256(file);
   const indicators=[
    {name:"AI software / generator terms in readable metadata",status:foundTerms.length?"POTENTIAL INDICATOR":"NOT OBSERVED",details:foundTerms.length?foundTerms.join(", "):"No configured AI-tool terms were found in metadata fields read by this browser library."},
    {name:"Creator / software metadata present",status:creatorFields.length?"METADATA PRESENT":"NOT OBSERVED",details:creatorFields.length?creatorFields.map(x=>x.field+": "+x.value).join("; "):"No listed creator/software fields were returned."},
-   {name:"File signature and declared MIME type",status:mimeExpected?(mimeExpected===mime?"CONSISTENT":"MISMATCH"):"INCONCLUSIVE",details:"Signature: "+sig+"; browser MIME: "+mime+"; filename extension: "+(extension||"not available")},
-   {name:"C2PA / Content Credentials marker scan",status:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",details:c2paMarker?"A searchable marker-like string was found. This is not manifest parsing or signature verification.":"No configured marker string was found in the scanned byte range or metadata."},
+   {name:"File signature and declared MIME type",status:mimeExpected?(mimeExpected===mime?"CONSISTENT":"MISMATCH"): "INCONCLUSIVE",details:"Signature: "+sig+"; browser MIME: "+mime+"; filename extension: "+(extension||"not available")},
+   {name:"C2PA / Content Credentials marker scan",status:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",details:c2paMarker?"A searchable marker-like string was found in scanned bytes or metadata. This is not manifest parsing or signature verification.":"No configured marker string was found in the scanned byte range or metadata."},
    {name:"Image pixel characteristics",status:"DESCRIPTIVE ONLY",details:"Dimensions: "+dimensions.width+" × "+dimensions.height+"; pixel statistics are not an AI-generation test."}
   ];
-  const cautions=[
-   "This module is not an AI-image detector and does not classify an image as AI-generated or human-created.",
-   "Absence of AI-tool metadata or C2PA markers does not prove that an image is human-created or lacks credentials.",
-   "A metadata software name may describe editing, export or processing; it does not establish how the image originated.",
-   "A C2PA-like marker is not a parsed credential manifest and no cryptographic signature or trust chain is verified.",
-   "Pixel statistics and dimensions are descriptive only and are not validated AI indicators.",
-   "File signature/MIME agreement confirms only a limited format consistency check, not authenticity or provenance."
-  ];
-  currentResearch={
-   system:"VIST-AI ImageGuard",
-   reportType:"Module 8 — AI-Generated Image Research Indicator Report",
-   researchDateTimeUTC:new Date().toISOString(),
-   file:{fileName:file.name,mimeType:mime,extension,byteSize:file.size,sha256:hash},
-   fileStructure:{detectedSignature:sig,signatureMimeExpected:mimeExpected,mimeSignatureConsistent:mimeExpected?mimeExpected===mime:null},
-   metadata:{status:metadata.status,supportedFields:fields,aiToolTermsFound:foundTerms,creatorSoftwareFields:creatorFields},
-   contentCredentials:{markerScan:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",cryptographicSignatureVerification:"NOT PERFORMED",manifestParsing:"NOT PERFORMED"},
-   imageCharacteristics:{dimensions,pixelStatistics:pixelStats},
-   indicators,cautions,
-   overallAssessment:"INCONCLUSIVE — preliminary technical indicators only; no AI-generation classification performed."
-  };
+  const cautions=["This module is not an AI-image detector and does not classify an image as AI-generated or human-created.","Absence of AI-tool metadata or C2PA markers does not prove that an image is human-created or lacks credentials.","A metadata software name may describe editing, export or processing; it does not establish how the image originated.","A C2PA-like marker is not a parsed credential manifest and no cryptographic signature or trust chain is verified.","Pixel statistics and dimensions are descriptive only and are not validated AI indicators.","File signature/MIME agreement confirms only a limited format consistency check, not authenticity or provenance."];
+  currentResearch={system:"VIST-AI ImageGuard",reportType:"Module 8 — AI-Generated Image Research Indicator Report",researchDateTimeUTC:new Date().toISOString(),file:{fileName:file.name,mimeType:mime,extension,byteSize:file.size,sha256:hash},fileStructure:{detectedSignature:sig,signatureMimeExpected:mimeExpected,mimeSignatureConsistent:mimeExpected?mimeExpected===mime:null},metadata:{status:metadata.status,supportedFields:fields,aiToolTermsFound:foundTerms,creatorSoftwareFields:creatorFields},contentCredentials:{markerScan:c2paMarker?"POSSIBLE MARKER FOUND":"NO MARKER OBSERVED",cryptographicSignatureVerification:"NOT PERFORMED",manifestParsing:"NOT PERFORMED"},imageCharacteristics:{dimensions,pixelStatistics:pixelStats},indicators,cautions,overallAssessment:"INCONCLUSIVE — preliminary technical indicators only; no AI-generation classification performed."};
   exportBtn.disabled=false;
-  let h=`<div class="result-item"><h3>Overall Assessment: INCONCLUSIVE</h3>This research does not determine whether the image is AI-generated or human-created.</div>
-  <div class="result-item"><strong>File:</strong> ${escapeHTML(file.name)}<br><strong>SHA-256:</strong><br><code>${hash}</code><br><strong>Detected signature:</strong> ${escapeHTML(sig)}<br><strong>Declared MIME:</strong> ${escapeHTML(mime)}<br><strong>Dimensions:</strong> ${dimensions.width} × ${dimensions.height}</div>
-  <h3>8.1 — Metadata Indicators</h3>
-  <div class="result-item"><strong>AI-tool terms:</strong> ${foundTerms.length?escapeHTML(foundTerms.join(", ")):"Not observed"}<br><strong>Creator/software fields:</strong> ${creatorFields.length?creatorFields.map(x=>escapeHTML(x.field+": "+x.value)).join("<br>"):"Not observed"}</div>
-  <h3>8.2 — File Structure Research</h3>
-  <div class="result-item"><strong>Signature:</strong> ${escapeHTML(sig)}<br><strong>Expected MIME:</strong> ${escapeHTML(mimeExpected||"Unknown")}<br><strong>MIME/signature:</strong> ${mimeExpected?(mimeExpected===mime?"Consistent":"Mismatch"):"Inconclusive"}</div>
-  <h3>8.3 — Content Credentials Research</h3>
-  <div class="result-item"><strong>Marker scan:</strong> ${c2paMarker?"Possible marker found":"No marker observed"}<br><strong>Manifest parsing:</strong> Not performed<br><strong>Cryptographic signature verification:</strong> Not performed</div>
-  <h3>8.4 — Technical Image Characteristics</h3>
-  <div class="result-item">Sampled pixels: ${pixelStats.sampledPixels}<br>Transparent pixels: ${pixelStats.transparentPixelPercent}%<br>Mean luminance: ${pixelStats.meanLuminance}<br>Luminance standard deviation: ${pixelStats.luminanceStdDev}<br><span class="preview-note">These are descriptive pixel statistics, not AI-generation indicators.</span></div>
-  <h3>8.5 — Indicator Assessment</h3>`;
+  let h=`<div class="result-item"><h3>Overall Assessment: INCONCLUSIVE</h3>This research does not determine whether the image is AI-generated or human-created.</div><div class="result-item"><strong>File:</strong> ${escapeHTML(file.name)}<br><strong>SHA-256:</strong><br><code>${hash}</code><br><strong>Detected signature:</strong> ${escapeHTML(sig)}<br><strong>Declared MIME:</strong> ${escapeHTML(mime)}<br><strong>Dimensions:</strong> ${dimensions.width} × ${dimensions.height}</div><h3>8.1 — Metadata Indicators</h3><div class="result-item"><strong>AI-tool terms:</strong> ${foundTerms.length?escapeHTML(foundTerms.join(", ")):"Not observed"}<br><strong>Creator/software fields:</strong> ${creatorFields.length?creatorFields.map(x=>escapeHTML(x.field+": "+x.value)).join("<br>"):"Not observed"}</div><h3>8.2 — File Structure Research</h3><div class="result-item"><strong>Signature:</strong> ${escapeHTML(sig)}<br><strong>Expected MIME:</strong> ${escapeHTML(mimeExpected||"Unknown")}<br><strong>MIME/signature:</strong> ${mimeExpected?(mimeExpected===mime?"Consistent":"Mismatch"):"Inconclusive"}</div><h3>8.3 — Content Credentials Research</h3><div class="result-item"><strong>Marker scan:</strong> ${c2paMarker?"Possible marker found":"No marker observed"}<br><strong>Manifest parsing:</strong> Not performed<br><strong>Cryptographic signature verification:</strong> Not performed</div><h3>8.4 — Technical Image Characteristics</h3><div class="result-item">Sampled pixels: ${pixelStats.sampledPixels}<br>Transparent pixels: ${pixelStats.transparentPixelPercent}%<br>Mean luminance: ${pixelStats.meanLuminance}<br>Luminance standard deviation: ${pixelStats.luminanceStdDev}<br><span class="preview-note">These are descriptive pixel statistics, not AI-generation indicators.</span></div><h3>8.5 — Indicator Assessment</h3>`;
   indicators.forEach(x=>h+=`<div class="result-item"><strong>${escapeHTML(x.name)}</strong><br><strong>${escapeHTML(x.status)}</strong><br>${escapeHTML(x.details)}</div>`);
-  h+='<h3>8.6 — Research Limitations</h3><div class="result-item">'+cautions.map(x=>"<p>"+escapeHTML(x)+"</p>").join("")+'</div>';
-  out.innerHTML=h;
- }catch(e){
-  currentResearch=null;
-  out.innerHTML=`<div class="result-item status-error">Research failed: ${escapeHTML(e.message)}</div>`;
- }finally{btn.disabled=false;}
+  h+='<h3>8.6 — Research Limitations</h3><div class="result-item">'+cautions.map(x=>"<p>"+escapeHTML(x)+"</p>").join("")+'</div>';out.innerHTML=h;
+ }catch(e){currentResearch=null;out.innerHTML=`<div class="result-item status-error">Research failed: ${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
+function exportResearch(){if(!currentResearch){alert("Run Module 8 research first.");return;}downloadJSON(currentResearch,"VIST-AI-ImageGuard-Module8-Research-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");}
 
-function exportResearch(){
- if(!currentResearch){alert("Run Module 8 research first.");return;}
- downloadJSON(currentResearch,"VIST-AI-ImageGuard-Module8-Research-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");
+/* MODULE 9: preliminary visual/manipulation research; not a validated detector */
+function canvasSample(file,maxDimension=256){
+ return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const scale=Math.min(1,maxDimension/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale)),c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);const data=ctx.getImageData(0,0,w,h).data;const lum=new Float32Array(w*h);for(let i=0,j=0;i<data.length;i+=4,j++)lum[j]=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];URL.revokeObjectURL(url);resolve({canvas:c,width:w,height:h,luminance:lum,originalWidth:img.naturalWidth,originalHeight:img.naturalHeight});}catch(e){URL.revokeObjectURL(url);reject(e);}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Browser could not decode this image.'));};img.src=url;});
 }
-
-/* MODULE 9 — IMAGE MANIPULATION & VISUAL FORENSIC RESEARCH */
-
-function getCanvasImage(file,maxDimension=256){
- return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(file);
-  const img=new Image();
-  img.onload=()=>{
-   try{
-    const scale=Math.min(1,maxDimension/Math.max(img.naturalWidth,img.naturalHeight));
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const ctx=canvas.getContext("2d",{willReadFrequently:true});
-    if(!ctx)throw new Error("Canvas context unavailable.");
-    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
-    URL.revokeObjectURL(url);
-    resolve({canvas,ctx,imageData,width:img.naturalWidth,height:img.naturalHeight});
-   }catch(e){URL.revokeObjectURL(url);reject(e);}
-  };
-  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Browser could not decode this image."));};
-  img.src=url;
- });
+function meanStd(values){let sum=0;for(const v of values)sum+=v;const mean=sum/values.length;let q=0;for(const v of values)q+=(v-mean)**2;return{mean,sd:Math.sqrt(q/values.length)};}
+function buildBlockDescriptor(sample,x,y,size){
+ const vals=[];for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){let sum=0,n=0;const x0=x+Math.floor(gx*size/4),x1=x+Math.floor((gx+1)*size/4),y0=y+Math.floor(gy*size/4),y1=y+Math.floor((gy+1)*size/4);for(let yy=y0;yy<Math.max(y0+1,y1);yy++)for(let xx=x0;xx<Math.max(x0+1,x1);xx++){sum+=sample.luminance[yy*sample.width+xx];n++;}vals.push(sum/n);}
+ const st=meanStd(vals);if(st.sd<9)return null;return vals.map(v=>Math.max(-3,Math.min(3,(v-st.mean)/st.sd)));
 }
-
-function luminanceArray(imageData){
- const d=imageData.data;
- const out=new Float32Array(d.length/4);
- for(let i=0,j=0;i<d.length;i+=4,j++){
-  out[j]=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
- }
- return out;
+function descriptorKey(d){return d.map(v=>Math.max(0,Math.min(7,Math.round((v+3)*7/6))).toString(16)).join('');}
+function findCopyMoveCandidates(sample){
+ const size=8,step=4,buckets=new Map();let considered=0,excluded=0;const candidates=[];let comparisons=0;
+ for(let y=0;y<=sample.height-size;y+=step){for(let x=0;x<=sample.width-size;x+=step){const d=buildBlockDescriptor(sample,x,y,size);if(!d){excluded++;continue;}considered++;const key=descriptorKey(d);const list=buckets.get(key)||[];
+  for(const prev of list){const dx=x-prev.x,dy=y-prev.y;if(Math.hypot(dx,dy)<size*4)continue;let err=0;for(let i=0;i<d.length;i++)err+=(d[i]-prev.d[i])**2;const rms=Math.sqrt(err/d.length);comparisons++;if(rms<=0.20){candidates.push({regionA:{x:prev.x,y:prev.y,width:size,height:size},regionB:{x,y,width:size,height:size},descriptorRMS:Number(rms.toFixed(4)),spatialDistance:Number(Math.hypot(dx,dy).toFixed(2)),method:'Normalized 4×4 luminance descriptor; candidate similarity only'});if(candidates.length>=80)break;}}
+  if(list.length<30)list.push({x,y,d});buckets.set(key,list);if(candidates.length>=80)break;
+ }if(candidates.length>=80)break;}
+ const unique=[];const seen=new Set();for(const c of candidates){const a=c.regionA,b=c.regionB,k=[a.x,a.y,b.x,b.y].join(':');if(!seen.has(k)){seen.add(k);unique.push(c);}}
+ return{blockSize:size,step,descriptorMethod:'4×4 pooled luminance values, normalized within each block and quantized into descriptor buckets; low-texture blocks excluded',candidateBlocksConsidered:considered,lowTextureBlocksExcluded:excluded,descriptorBuckets:buckets.size,descriptorComparisons:comparisons,candidatePairCount:unique.length,candidatePairs:unique,maximumPairsReturned:80,limitations:['Repeated patterns and naturally similar textures can create candidate pairs.','Geometric transforms, rotation, scaling, color changes and complex edits may be missed.','This simplified browser method is not a validated copy-move detector.','Candidate coordinates refer to the downscaled analysis sample, not original-file pixel coordinates.']};
 }
-
-function calculateNoiseStats(gray,width,height){
- const residual=[];
- let sum=0,sumSq=0,n=0;
- for(let y=1;y<height-1;y++){
-  for(let x=1;x<width-1;x++){
-   const i=y*width+x;
-   const lap=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-width]-gray[i+width];
-   residual.push(lap);
-   sum+=lap;sumSq+=lap*lap;n++;
-  }
- }
- const mean=n?sum/n:0;
- const variance=n?Math.max(0,sumSq/n-mean*mean):0;
- const blockSize=32,blocks=[];
- for(let by=0;by<height;by+=blockSize){
-  for(let bx=0;bx<width;bx+=blockSize){
-   let s=0,s2=0,count=0;
-   for(let y=by;y<Math.min(height,by+blockSize);y++){
-    for(let x=bx;x<Math.min(width,bx+blockSize);x++){
-     const v=gray[y*width+x];
-     s+=v;s2+=v*v;count++;
-    }
-   }
-   if(count){
-    const m=s/count;
-    blocks.push({x:bx,y:by,meanLuminance:Number(m.toFixed(2)),localStdDev:Number(Math.sqrt(Math.max(0,s2/count-m*m)).toFixed(2))});
-   }
-  }
- }
- const vals=blocks.map(b=>b.localStdDev);
- const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
- const spread=vals.length?Math.sqrt(vals.reduce((a,b)=>a+(b-avg)**2,0)/vals.length):0;
- return{
-  laplacianResidualMean:Number(mean.toFixed(4)),
-  laplacianResidualStdDev:Number(Math.sqrt(variance).toFixed(4)),
-  blockCount:blocks.length,
-  averageBlockStdDev:Number(avg.toFixed(3)),
-  blockStdDevSpread:Number(spread.toFixed(3)),
-  blocks:blocks.slice(0,100),
-  interpretation:"Descriptive residual and local-contrast statistics. Scene texture, focus, lighting and resizing affect these measurements."
- };
+function computeELA(sample){
+ try{const c=document.createElement('canvas');c.width=sample.width;c.height=sample.height;const ctx=c.getContext('2d');ctx.drawImage(sample.canvas,0,0);const encoded=c.toDataURL('image/jpeg',0.90),img=new Image();return new Promise(resolve=>{img.onload=()=>{const e=document.createElement('canvas');e.width=sample.width;e.height=sample.height;const ec=e.getContext('2d',{willReadFrequently:true});ec.drawImage(img,0,0);const a=sample.canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sample.width,sample.height).data,b=ec.getImageData(0,0,sample.width,sample.height).data;let sum=0,sq=0,max=0,n=0;for(let i=0;i<a.length;i+=4){const d=(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]))/3;sum+=d;sq+=d*d;max=Math.max(max,d);n++;}const mean=sum/n;resolve({status:'COMPLETED — DESCRIPTIVE ONLY',recompressionQuality:0.90,meanAbsoluteDifference:Number(mean.toFixed(3)),differenceStdDev:Number(Math.sqrt(Math.max(0,sq/n-mean*mean)).toFixed(3)),maximumSampleDifference:Number(max.toFixed(3)),method:'Browser canvas JPEG recompression comparison; not a validated ELA method.'});};img.onerror=()=>resolve({status:'UNAVAILABLE',reason:'Browser recompression image could not be decoded.'});img.src=encoded;});}catch(e){return Promise.resolve({status:'UNAVAILABLE',reason:e.message});}
 }
-
-function calculateEdgeTexture(gray,width,height){
- let edgeSum=0,edgeCount=0,textureSum=0,textureSq=0;
- const cells=[];
- for(let y=1;y<height-1;y++){
-  for(let x=1;x<width-1;x++){
-   const i=y*width+x;
-   const gx=gray[i+1]-gray[i-1];
-   const gy=gray[i+width]-gray[i-width];
-   const mag=Math.sqrt(gx*gx+gy*gy);
-   edgeSum+=mag;edgeCount++;
-   textureSum+=mag;textureSq+=mag*mag;
-  }
- }
- const mean=edgeCount?textureSum/edgeCount:0;
- const variance=edgeCount?Math.max(0,textureSq/edgeCount-mean*mean):0;
- const cellSize=32;
- for(let by=0;by<height;by+=cellSize){
-  for(let bx=0;bx<width;bx+=cellSize){
-   let s=0,n=0;
-   for(let y=Math.max(1,by);y<Math.min(height-1,by+cellSize);y++){
-    for(let x=Math.max(1,bx);x<Math.min(width-1,bx+cellSize);x++){
-     const i=y*width+x;
-     const gx=gray[i+1]-gray[i-1],gy=gray[i+width]-gray[i-width];
-     s+=Math.sqrt(gx*gx+gy*gy);n++;
-    }
-   }
-   if(n)cells.push({x:bx,y:by,meanEdgeMagnitude:Number((s/n).toFixed(3))});
-  }
- }
- return{
-  averageEdgeMagnitude:Number((edgeCount?edgeSum/edgeCount:0).toFixed(3)),
-  edgeMagnitudeStdDev:Number(Math.sqrt(variance).toFixed(3)),
-  regionCount:cells.length,
-  regionalEdgeSamples:cells.slice(0,100),
-  interpretation:"Edge strength and texture vary naturally with objects, boundaries, focus, lighting and image content."
- };
+function computeNoiseAndEdges(sample){const w=sample.width,h=sample.height,L=sample.luminance;let residual=[],edges=[],blocks=[];for(let y=1;y<h-1;y++){for(let x=1;x<w-1;x++){const i=y*w+x,lap=4*L[i]-L[i-1]-L[i+1]-L[i-w]-L[i+w],gx=L[i+1]-L[i-1],gy=L[i+w]-L[i-w];residual.push(lap);edges.push(Math.hypot(gx,gy)/2);}}
+ const rs=meanStd(residual),es=meanStd(edges),bs=16;for(let by=0;by<h;by+=bs){for(let bx=0;bx<w;bx+=bs){const v=[];for(let y=by;y<Math.min(h,by+bs);y++)for(let x=bx;x<Math.min(w,bx+bs);x++)v.push(L[y*w+x]);if(v.length>1)blocks.push({x:bx,y:by,localLuminanceStdDev:Number(meanStd(v).sd.toFixed(2))});}}
+ const bstats=meanStd(blocks.map(b=>b.localLuminanceStdDev));return{noise:{laplacianResidualMean:Number(rs.mean.toFixed(3)),laplacianResidualStdDev:Number(rs.sd.toFixed(3)),blockCount:blocks.length,averageBlockLuminanceStdDev:Number(bstats.mean.toFixed(3)),blockStdDevSpread:Number(bstats.sd.toFixed(3)),method:'Simple luminance Laplacian residual and local block variation; scene-dependent descriptive statistics.'},edge:{averageEdgeMagnitude:Number(es.mean.toFixed(3)),edgeMagnitudeStdDev:Number(es.sd.toFixed(3)),sampleCount:edges.length,method:'Simple central-difference luminance gradient; not a manipulation classifier.'},localBlocks:blocks};}
+function drawManipulationOverlay(sample,pairs){const c=document.getElementById('manipulationOverlayCanvas');c.width=sample.width;c.height=sample.height;const ctx=c.getContext('2d');ctx.drawImage(sample.canvas,0,0);const shown=pairs.slice(0,25);shown.forEach((p,i)=>{const a=p.regionA,b=p.regionB;ctx.lineWidth=1.5;ctx.strokeStyle='#ff3b30';ctx.fillStyle='rgba(255,59,48,.12)';ctx.fillRect(a.x,a.y,a.width,a.height);ctx.strokeRect(a.x+.5,a.y+.5,a.width-1,a.height-1);ctx.fillStyle='#ffb000';ctx.fillRect(b.x,b.y,b.width,b.height);ctx.strokeStyle='#ffb000';ctx.strokeRect(b.x+.5,b.y+.5,b.width-1,b.height-1);ctx.font='bold 9px Arial';ctx.fillStyle='#fff';ctx.fillText('A'+(i+1),a.x,a.y>10?a.y-2:a.y+10);ctx.fillText('B'+(i+1),b.x,b.y>10?b.y-2:b.y+10);});return{status:'RENDERED',sampleWidth:sample.width,sampleHeight:sample.height,candidatePairsAvailable:pairs.length,candidatePairsDrawn:shown.length,coordinateSpace:'Downscaled analysis sample pixels'};}
+async function getEvidenceBinding(file,calculatedHash){
+ if(!file)return{status:'NOT_BOUND_NO_RECORD',evidenceID:null,recordedSHA256:null,calculatedSHA256:calculatedHash,reason:'No Evidence Record supplied; analysis remains unbound.'};
+ try{const ev=await readEvidenceJSON(file),recorded=ev.integrity.hash.toLowerCase(),match=recorded===calculatedHash.toLowerCase();return{status:match?'BOUND_HASH_MATCH':'NOT_BOUND_HASH_MISMATCH',evidenceID:match?(ev.evidenceID||null):null,recordedEvidenceID:ev.evidenceID||null,recordDateTimeUTC:ev.analysisDateTimeUTC||null,recordedFileName:ev.originalFile.fileName||null,recordedSHA256:recorded,calculatedSHA256:calculatedHash,reason:match?'Calculated image SHA-256 exactly matches the hash in the selected VIST-AI Evidence Record.':'Hash mismatch. Evidence ID is not linked to this Module 9 analysis.'};}
+ catch(e){return{status:'NOT_BOUND_INVALID_RECORD',evidenceID:null,recordedSHA256:null,calculatedSHA256:calculatedHash,reason:'Evidence Record could not be validated: '+e.message};}
 }
-
-function calculateBlockSimilarity(gray,width,height){
- const block=8,step=8,seen=new Map(),matches=[];
- let candidateCount=0;
- for(let y=0;y+block<=height;y+=step){
-  for(let x=0;x+block<=width;x+=step){
-   let sum=0;
-   const values=[];
-   for(let dy=0;dy<block;dy++){
-    for(let dx=0;dx<block;dx++){
-     const v=gray[(y+dy)*width+x+dx];
-     values.push(v);sum+=v;
-    }
-   }
-   const mean=sum/values.length;
-   let variance=0;
-   for(const v of values)variance+=(v-mean)*(v-mean);
-   const sd=Math.sqrt(variance/values.length);
-   if(sd<5)continue;
-   let signature="";
-   for(let gy=0;gy<4;gy++){
-    for(let gx=0;gx<4;gx++){
-     const sx=Math.min(block-1,gx*2),sy=Math.min(block-1,gy*2);
-     signature+=Math.max(0,Math.min(15,Math.round((values[sy*block+sx]-mean+128)/16))).toString(16);
-    }
-   }
-   candidateCount++;
-   const key=signature;
-   if(seen.has(key)){
-    const previous=seen.get(key);
-    const distance=Math.abs(previous.x-x)+Math.abs(previous.y-y);
-    if(distance>block*2&&matches.length<100){
-     matches.push({regionA:{x:previous.x,y:previous.y},regionB:{x,y},coarseBlockSignature:key,spatialDistance:distance});
-    }
-   }else seen.set(key,{x,y});
-  }
- }
- return{
-  blockSize:block,
-  step,
-  candidateBlocks:candidateCount,
-  repeatedBlockCandidateCount:matches.length,
-  candidateMatches:matches,
-  interpretation:"Coarse sampled block similarity only. Repetitive patterns, text, foliage, tiles and natural textures can produce similar blocks. This is not a validated copy-move detector."
- };
-}
-
-async function performELA(file,format){
- if(format!=="JPEG"){
-  return{
-   status:"NOT APPLICABLE",
-   details:"Conventional JPEG Error Level Analysis is not directly applicable to this PNG or WebP source file.",
-   method:"Not performed"
-  };
- }
- const data=await getCanvasImage(file,512);
- const canvas=data.canvas;
- const ctx=data.ctx;
- const original=ctx.getImageData(0,0,canvas.width,canvas.height).data;
- const encoded=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.90));
- if(!encoded)throw new Error("ELA recompression could not be created by this browser.");
- const url=URL.createObjectURL(encoded);
- try{
-  const img=new Image();
-  img.src=url;
-  await img.decode();
-  const temp=document.createElement("canvas");
-  temp.width=canvas.width;temp.height=canvas.height;
-  const tctx=temp.getContext("2d",{willReadFrequently:true});
-  tctx.drawImage(img,0,0);
-  const recompressed=tctx.getImageData(0,0,temp.width,temp.height).data;
-  let sum=0,sumSq=0,max=0,n=0;
-  const regionSize=32,regions=[];
-  for(let y=0;y<canvas.height;y+=regionSize){
-   for(let x=0;x<canvas.width;x+=regionSize){
-    let rs=0,rn=0;
-    for(let yy=y;yy<Math.min(canvas.height,y+regionSize);yy++){
-     for(let xx=x;xx<Math.min(canvas.width,x+regionSize);xx++){
-      const i=(yy*canvas.width+xx)*4;
-      const diff=(Math.abs(original[i]-recompressed[i])+Math.abs(original[i+1]-recompressed[i+1])+Math.abs(original[i+2]-recompressed[i+2]))/3;
-      sum+=diff;sumSq+=diff*diff;max=Math.max(max,diff);rs+=diff;rn++;n++;
-     }
-    }
-    if(rn)regions.push({x,y,meanDifference:Number((rs/rn).toFixed(3))});
-   }
-  }
-  const mean=sum/n;
-  return{
-   status:"COMPLETED — DESCRIPTIVE ONLY",
-   method:"Browser canvas JPEG recompression at quality 0.90, followed by pixel difference measurement.",
-   sampleWidth:canvas.width,
-   sampleHeight:canvas.height,
-   meanAbsoluteDifference:Number(mean.toFixed(3)),
-   differenceStdDev:Number(Math.sqrt(Math.max(0,sumSq/n-mean*mean)).toFixed(3)),
-   maximumSampleDifference:Number(max.toFixed(3)),
-   regionCount:regions.length,
-   regionalDifferences:regions.slice(0,100),
-   interpretation:"Different image areas may show different recompression error for many innocent reasons. This browser-based result is not a validated forensic ELA test."
-  };
- }finally{URL.revokeObjectURL(url);}
-}
-
 async function runManipulationResearch(){
- const file=document.getElementById("manipulationImageInput").files[0];
- const out=document.getElementById("manipulationResult");
- const btn=document.getElementById("manipulationButton");
- const exportBtn=document.getElementById("manipulationExportButton");
- if(!file){
-  out.innerHTML='<div class="result-item status-error">Please select an image first.</div>';
-  return;
- }
- if(!allowedTypes.includes(file.type)||file.size>20*1024*1024){
-  out.innerHTML='<div class="result-item status-error">Choose a JPEG, PNG or WebP image up to 20 MB.</div>';
-  return;
- }
- btn.disabled=true;
- exportBtn.disabled=true;
- currentManipulationResearch=null;
- out.textContent="Running Module 9 visual forensic research...";
- try{
-  const buffer=await file.arrayBuffer();
-  const hash=await calculateSHA256(file);
-  const signature=detectFileSignature(new Uint8Array(buffer));
-  const image=await getCanvasImage(file,256);
-  const width=image.canvas.width;
-  const height=image.canvas.height;
-  const gray=luminanceArray(image.imageData);
-  const noise=calculateNoiseStats(gray,width,height);
-  const edgeTexture=calculateEdgeTexture(gray,width,height);
-  const copyMove=calculateBlockSimilarity(gray,width,height);
-  const ela=await performELA(file,signature);
-  const metadata=inspectAdvancedMetadata(buffer);
-  const report={
-   system:"VIST-AI ImageGuard",
-   reportType:"Module 9 — Image Manipulation & Visual Forensic Research Report",
-   researchDateTimeUTC:new Date().toISOString(),
-   file:{
-    fileName:file.name,
-    mimeType:file.type,
-    byteSize:file.size,
-    sha256:hash,
-    detectedSignature:signature
-   },
-   imageSampling:{
-    originalWidth:image.width,
-    originalHeight:image.height,
-    analysisWidth:width,
-    analysisHeight:height,
-    samplingMethod:"Browser canvas downscaled image sample"
-   },
-   analysis:{
-    errorLevelAnalysis:ela,
-    noiseAnalysis:noise,
-    compressionResearch:{
-     status:signature==="JPEG"?"JPEG source; recompression difference research completed":"Source is not JPEG; JPEG ELA not applicable",
-     originalFormat:signature,
-     limitation:"This prototype does not parse JPEG quantization tables, quantization history or block-level compression provenance."
-    },
-    copyMoveIndicators:copyMove,
-    edgeAndTextureAnalysis:edgeTexture,
-    visualAnomalyAssessment:{
-     status:"PRELIMINARY INDICATORS ONLY",
-     notes:[
-      "No automated finding in this report is a manipulation verdict.",
-      "Natural image content can create uneven noise, edges, texture and compression differences.",
-      "Coarse repeated-block matches are candidates for review, not proof of copied regions.",
-      "A visual anomaly must be reviewed in the original image at suitable resolution by a trained examiner."
-     ]
-    }
-   },
-   metadataContext:{
-    status:metadata.status,
-    supportedFieldCount:metadata.totalFields
-   },
-   overallAssessment:"INCONCLUSIVE — preliminary visual and technical indicators only. No manipulation classification performed.",
-   limitations:[
-    "This module is a research prototype and has not been independently validated.",
-    "ELA results are browser canvas recompression differences, not a validated forensic ELA workflow.",
-    "ELA is not performed for PNG or WebP source files.",
-    "Noise and edge statistics depend on scene content, camera processing, resizing, denoising and compression.",
-    "Copy-move block matching is coarse and can produce false positives and false negatives.",
-    "No deep-learning manipulation detector is implemented.",
-    "No source camera reference, trusted original or ground-truth comparison is available.",
-    "Results do not establish authenticity, fraud, provenance or legal chain of custody."
-   ]
-  };
-  currentManipulationResearch=report;
-  exportBtn.disabled=false;
-  let html=`<div class="result-item"><h3>Overall Assessment: INCONCLUSIVE</h3>Preliminary indicators only. No manipulation classification has been performed.</div>
-  <div class="result-item"><strong>File:</strong> ${escapeHTML(file.name)}<br><strong>SHA-256:</strong><br><code>${hash}</code><br><strong>Format signature:</strong> ${escapeHTML(signature)}<br><strong>Original dimensions:</strong> ${image.width} × ${image.height}<br><strong>Analysis sample:</strong> ${width} × ${height}</div>
-  <h3>9.1 — Error Level Analysis Research</h3>
-  <div class="result-item"><strong>Status:</strong> ${escapeHTML(ela.status)}<br><strong>Method:</strong> ${escapeHTML(ela.method)}<br>${ela.details?escapeHTML(ela.details):""}
-  ${ela.meanAbsoluteDifference!==undefined?`<br><strong>Mean difference:</strong> ${ela.meanAbsoluteDifference}<br><strong>Difference standard deviation:</strong> ${ela.differenceStdDev}<br><strong>Maximum sample difference:</strong> ${ela.maximumSampleDifference}`:""}
-  <p class="preview-note">${escapeHTML(ela.interpretation||"")}</p></div>
-  <h3>9.2 — Noise Inconsistency Research</h3>
-  <div class="result-item"><strong>Laplacian residual mean:</strong> ${noise.laplacianResidualMean}<br><strong>Residual standard deviation:</strong> ${noise.laplacianResidualStdDev}<br><strong>Region count:</strong> ${noise.blockCount}<br><strong>Average local standard deviation:</strong> ${noise.averageBlockStdDev}<br><strong>Regional spread:</strong> ${noise.blockStdDevSpread}<p class="preview-note">${escapeHTML(noise.interpretation)}</p></div>
-  <h3>9.3 — Compression Research</h3>
-  <div class="result-item">${escapeHTML(report.analysis.compressionResearch.status)}<br>${escapeHTML(report.analysis.compressionResearch.limitation)}</div>
-  <h3>9.4 — Copy-Move / Repeated Block Indicators</h3>
-  <div class="result-item"><strong>Candidate blocks:</strong> ${copyMove.candidateBlocks}<br><strong>Repeated block candidates:</strong> ${copyMove.repeatedBlockCandidateCount}<p class="preview-note">${escapeHTML(copyMove.interpretation)}</p>`;
-  if(copyMove.candidateMatches.length){
-   html+="<strong>Candidate locations (sample coordinates):</strong>";
-   copyMove.candidateMatches.slice(0,15).forEach(m=>{
-    html+=`<div class="result-item">A: (${m.regionA.x}, ${m.regionA.y}) — B: (${m.regionB.x}, ${m.regionB.y})</div>`;
-   });
-  }
-  html+=`</div><h3>9.5 — Edge &amp; Texture Analysis</h3>
-  <div class="result-item"><strong>Average edge magnitude:</strong> ${edgeTexture.averageEdgeMagnitude}<br><strong>Edge magnitude standard deviation:</strong> ${edgeTexture.edgeMagnitudeStdDev}<br><strong>Regions sampled:</strong> ${edgeTexture.regionCount}<p class="preview-note">${escapeHTML(edgeTexture.interpretation)}</p></div>
-  <h3>9.6 — Visual Anomaly Assessment</h3>
-  <div class="result-item"><strong>Status:</strong> PRELIMINARY INDICATORS ONLY<br>No confirmed visual anomaly or manipulation verdict is produced by this prototype.</div>
-  <h3>9.7 — Research Limitations</h3>
-  <div class="result-item">${report.limitations.map(x=>"<p>"+escapeHTML(x)+"</p>").join("")}</div>`;
-  out.innerHTML=html;
- }catch(e){
-  currentManipulationResearch=null;
-  out.innerHTML=`<div class="result-item status-error"><strong>Module 9 Research Failed:</strong><br>${escapeHTML(e.message)}</div>`;
- }finally{
-  btn.disabled=false;
- }
+ const file=document.getElementById('manipulationImageInput').files[0],evFile=document.getElementById('manipulationEvidenceInput').files[0],out=document.getElementById('manipulationResult'),btn=document.getElementById('manipulationButton'),exportBtn=document.getElementById('manipulationExportButton');
+ currentManipulationResearch=null;exportBtn.disabled=true;document.getElementById('manipulationOverlayCanvas').width=1;document.getElementById('manipulationOverlayCanvas').height=1;
+ if(!file){out.innerHTML='<div class="result-item status-error">Please select an image first.</div>';return;}if(!allowedTypes.includes(file.type)||file.size>20*1024*1024){out.innerHTML='<div class="result-item status-error">Choose a JPEG, PNG or WebP image up to 20 MB.</div>';return;}
+ btn.disabled=true;out.textContent='Researching image indicators and verifying optional evidence link...';
+ try{const hash=await calculateSHA256(file),binding=await getEvidenceBinding(evFile,hash),sample=await canvasSample(file,256),ela=await computeELA(sample),nt=computeNoiseAndEdges(sample),copy=findCopyMoveCandidates(sample),overlay=drawManipulationOverlay(sample,copy.candidatePairs),metadata=inspectAdvancedMetadata(await file.arrayBuffer()),sig=detectFileSignature(new Uint8Array(await file.slice(0,32).arrayBuffer()));
+ const cautions=['This module does not classify the image as manipulated or unmanipulated.','ELA-style differences are affected by compression history, format, resaving and browser canvas encoding.','Noise and edge statistics depend on scene content, camera processing, resizing, denoising and compression.','Similar block pairs are candidate similarities, not confirmed copy-move regions.','A hash match links this analysis to the supplied record bytes only; it does not authenticate the record author or prove provenance.','The analysis uses a downscaled browser sample and is not independently validated.','No trusted original, camera source, ground truth or external forensic reference is available unless separately supplied.'];
+ currentManipulationResearch={system:'VIST-AI ImageGuard',reportType:'Module 9 — Image Manipulation & Visual Forensic Research Report',researchDateTimeUTC:new Date().toISOString(),file:{fileName:file.name,mimeType:file.type,byteSize:file.size,sha256:hash,detectedSignature:sig,originalDimensions:{width:sample.originalWidth,height:sample.originalHeight}},evidenceBinding:binding,imageSampling:{sampleWidth:sample.width,sampleHeight:sample.height,method:'Browser canvas downscale; maximum dimension 256 pixels.'},analysis:{errorLevelAnalysis:ela,noiseAnalysis:nt.noise,edgeAndTextureAnalysis:nt.edge,localBlockStatistics:nt.localBlocks,copyMoveIndicators:copy,visualOverlay:overlay,metadataContext:{status:metadata.status,totalSupportedFields:metadata.totalFields}},overallAssessment:'INCONCLUSIVE — preliminary visual and technical indicators only. No manipulation classification performed.',limitations:cautions};
+ exportBtn.disabled=false;const bindingLabel=binding.status==='BOUND_HASH_MATCH'?'HASH MATCH — Evidence ID linked':binding.status;let h=`<div class="result-item"><h3>Overall Assessment: INCONCLUSIVE</h3>Preliminary indicators only. No manipulation classification has been performed.</div><div class="result-item"><strong>File:</strong> ${escapeHTML(file.name)}<br><strong>SHA-256:</strong><br><code>${hash}</code><br><strong>Format Signature:</strong> ${escapeHTML(sig)}<br><strong>Original Dimensions:</strong> ${sample.originalWidth} × ${sample.originalHeight}<br><strong>Analysis Sample:</strong> ${sample.width} × ${sample.height}</div><h3>9.1 — Evidence Record Binding</h3><div class="result-item"><strong>Status:</strong> ${escapeHTML(bindingLabel)}<br><strong>Evidence ID:</strong> ${escapeHTML(binding.evidenceID||'Not linked')}<br><strong>Reason:</strong> ${escapeHTML(binding.reason)}${binding.recordedEvidenceID&&binding.status!=='BOUND_HASH_MATCH'?'<br><strong>Record Evidence ID (not linked):</strong> '+escapeHTML(binding.recordedEvidenceID):''}</div><h3>9.2 — Error-Level / Recompression Research</h3><div class="result-item"><strong>Status:</strong> ${escapeHTML(ela.status)}<br>Mean absolute difference: ${ela.meanAbsoluteDifference??'N/A'}<br>Difference standard deviation: ${ela.differenceStdDev??'N/A'}<br>Maximum sample difference: ${ela.maximumSampleDifference??'N/A'}<br><span class="preview-note">Descriptive browser recompression comparison only.</span></div><h3>9.3 — Noise Research</h3><div class="result-item">Laplacian residual mean: ${nt.noise.laplacianResidualMean}<br>Residual standard deviation: ${nt.noise.laplacianResidualStdDev}<br>Block count: ${nt.noise.blockCount}<br>Average local luminance SD: ${nt.noise.averageBlockLuminanceStdDev}<br>Block spread: ${nt.noise.blockStdDevSpread}</div><h3>9.4 — Edge &amp; Texture Research</h3><div class="result-item">Average edge magnitude: ${nt.edge.averageEdgeMagnitude}<br>Edge magnitude SD: ${nt.edge.edgeMagnitudeStdDev}<br>Sample count: ${nt.edge.sampleCount}</div><h3>9.5 — Copy-Move Candidate Similarity Research</h3><div class="result-item">Descriptor method: ${escapeHTML(copy.descriptorMethod)}<br>Candidate blocks considered: ${copy.candidateBlocksConsidered}<br>Low-texture blocks excluded: ${copy.lowTextureBlocksExcluded}<br>Descriptor comparisons: ${copy.descriptorComparisons}<br>Candidate pairs: ${copy.candidatePairCount}<br><strong>These are candidate similarities, not confirmed manipulated areas.</strong></div>`;
+ if(copy.candidatePairs.length){h+='<div class="result-item"><strong>Candidate coordinate pairs (sample pixels):</strong><ol>';copy.candidatePairs.slice(0,20).forEach((p,i)=>h+=`<li>Pair ${i+1}: A (${p.regionA.x}, ${p.regionA.y}) ↔ B (${p.regionB.x}, ${p.regionB.y}); descriptor RMS ${p.descriptorRMS}</li>`);h+='</ol></div>';}else h+='<div class="result-item">No candidate pairs met the configured descriptor similarity threshold in this sample. This does not rule out manipulation.</div>';
+ h+=`<h3>9.6 — Visual Candidate Overlay</h3><div class="result-item">Overlay status: ${overlay.status}<br>Pairs available: ${overlay.candidatePairsAvailable}<br>Pairs drawn: ${overlay.candidatePairsDrawn}<br>Coordinates: ${escapeHTML(overlay.coordinateSpace)}</div><h3>9.7 — Metadata Context</h3><div class="result-item">${escapeHTML(metadata.status)}<br>Supported metadata fields: ${metadata.totalFields}</div><h3>9.8 — Research Limitations</h3><div class="result-item">${cautions.map(x=>'<p>'+escapeHTML(x)+'</p>').join('')}</div>`;out.innerHTML=h;
+ }catch(e){currentManipulationResearch=null;out.innerHTML=`<div class="result-item status-error">Research failed: ${escapeHTML(e.message)}</div>`;}finally{btn.disabled=false;}
 }
+function exportManipulationResearch(){if(!currentManipulationResearch){alert('Run Module 9 research first.');return;}downloadJSON(currentManipulationResearch,'VIST-AI-ImageGuard-Module9-Research-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json');}
 
-function exportManipulationResearch(){
- if(!currentManipulationResearch){
-  alert("Run Module 9 research first.");
-  return;
- }
- downloadJSON(
-  currentManipulationResearch,
-  "VIST-AI-ImageGuard-Module9-Research-"+new Date().toISOString().replace(/[:.]/g,"-")+".json"
- );
-}
-
-window.addEventListener("beforeunload",()=>{
- if(currentPreviewURL)URL.revokeObjectURL(currentPreviewURL);
-});
+window.addEventListener("beforeunload",()=>{if(currentPreviewURL)URL.revokeObjectURL(currentPreviewURL);});
 </script>
 </body>
 </html>
